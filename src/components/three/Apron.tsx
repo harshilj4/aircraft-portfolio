@@ -5,14 +5,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { useAppStore } from "@/stores/useAppStore";
 import { useCanvasTexture } from "@/lib/canvasTexture";
 
-export const HANGAR = { left: -30, right: -2.5, entrance: 11, rear: 28.45 };
-
-export function blocksHangar(x: number, z: number) {
-  const radius = .26;
-  if (z < HANGAR.entrance - radius) return false;
-  return Math.abs(x - HANGAR.left) < radius || Math.abs(x - HANGAR.right) < radius ||
-    (x > HANGAR.left && x < HANGAR.right && Math.abs(z - HANGAR.rear) < radius);
-}
+import { HANGAR } from "@/lib/apronCollision";
 
 /** Static airfield architecture is batched by lighting type, including glazing and lamps. */
 export function Airfield({ boardingX, runway }: { boardingX: number; runway: boolean }) {

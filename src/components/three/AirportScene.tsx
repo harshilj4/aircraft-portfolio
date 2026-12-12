@@ -5,7 +5,8 @@ import { Environment } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { WalkingMotion } from "@/lib/walkingMotion";
-import { Airfield, BoardingMarker, DoorLeaf, ApronSurface, StandShadow, blocksHangar, HANGAR } from "./Apron";
+import { Airfield, BoardingMarker, DoorLeaf, ApronSurface, StandShadow } from "./Apron";
+import { DOOR_X, STAIRS_END, clearPath, nextBoardingPoint } from "@/lib/apronCollision";
 import Aircraft from "./Aircraft";
 import LandingGear, { MAIN_GEAR_X } from "./LandingGear";
 import { AtmosphereBackdrop } from "./FlightEnvironment";
@@ -16,8 +17,6 @@ import { cruiseFraming, frameCruiseShot } from "@/lib/cruiseCamera";
 
 const START = [-19.5, 21] as const;
 const PORTRAIT_START = [-18, 18.5] as const;
-const DOOR_X = -9.25;
-const STAIRS_END = 5.2;
 const THRESHOLD = 1.05;
 const DOOR_HEIGHT = .92;
 const LANDING_DEPTH = .68;
@@ -247,12 +246,16 @@ export default function AirportScene({ profile, curtain }: { profile: PerfProfil
     else if (state.guidedBoarding && Math.abs(f) + Math.abs(r) > .1) useAppStore.setState({ guidedBoarding: false });
     else if (state.guidedBoarding && !reading) {
       const onApproach = p.y >= STAIRS_END && (p.y > STAIRS_END + .12 || Math.abs(p.x - DOOR_X) > .16);
-      const targetZ = onApproach || opening.current < 1 ? STAIRS_END : THRESHOLD;
-      // Walk around the hangar jamb if a visitor wandered outside the terminal.
-      const outside = p.x < HANGAR.left || p.x > HANGAR.right;
-      const dx = outside && p.y >= HANGAR.entrance-.3 ? 0 : DOOR_X-p.x;
-      movement.current.set(dx, targetZ - p.y).multiplyScalar(5).clampLength(0, 1);
-      const heading = Math.atan2(p.y - THRESHOLD + .05, DOOR_X - p.x);
+      const target = nextBoardingPoint(p.x,p.y);
+      if (!target) {
+        useAppStore.setState({guidedBoarding:false});
+        return;
+      }
+      const targetZ = onApproach || opening.current < 1 ? target.z : THRESHOLD;
+      movement.current.set(target.x-p.x, targetZ-p.y).multiplyScalar(4).clampLength(0, 1);
+      const heading = target.z === STAIRS_END
+        ? Math.atan2(p.y - THRESHOLD + .05, DOOR_X - p.x)
+        : Math.atan2(p.y - target.z, target.x - p.x);
       const blend = 1 - Math.exp(-dt * 5);
       yaw.current += Math.atan2(Math.sin(heading - yaw.current), Math.cos(heading - yaw.current)) * blend;
       pitch.current += (-.055 - pitch.current) * blend;
@@ -266,13 +269,18 @@ export default function AirportScene({ profile, curtain }: { profile: PerfProfil
     if (!reading) {
       const speed = state.guidedBoarding ? (p.y > STAIRS_END ? 4.2 : 2.3) : 2.7;
       const nextX = THREE.MathUtils.clamp(p.x + movement.current.x * dt * speed, -32, 12);
-      const x = blocksHangar(nextX, p.y) ? p.x : nextX;
-      const nextZ = THREE.MathUtils.clamp(p.y + movement.current.y * dt * speed, THRESHOLD, 30);
-      const z = blocksHangar(x, nextZ) ? p.y : nextZ;
-      const ramp = opening.current >= 1 && Math.abs(x - DOOR_X) < .72;
       const onStairs = p.y < STAIRS_END;
-      p.x = onStairs ? THREE.MathUtils.clamp(x, DOOR_X - .47, DOOR_X + .47) : x;
-      p.y = onStairs || ramp ? z : Math.max(STAIRS_END, z);
+      const ramp = opening.current >= 1 && Math.abs(nextX - DOOR_X) <= .47;
+      const nextZ = THREE.MathUtils.clamp(p.y + movement.current.y * dt * speed, onStairs || ramp ? THRESHOLD : STAIRS_END, 30);
+      if (onStairs) {
+        p.set(THREE.MathUtils.clamp(nextX, DOOR_X - .47, DOOR_X + .47),nextZ);
+      } else if (clearPath(p.x,p.y,nextX,nextZ)) {
+        p.set(nextX,nextZ);
+      } else {
+        // Slide along a face without cutting diagonally through its corner.
+        if (clearPath(p.x,p.y,nextX,p.y)) p.x=nextX;
+        if (clearPath(p.x,p.y,p.x,nextZ)) p.y=nextZ;
+      }
       // Foot of the stairs turns the visitor toward the open door.
       if (!onStairs && p.y < STAIRS_END && movement.current.y < 0) yaw.current = Math.PI / 2;
       if (phase === "arrival" && Math.hypot(p.x - DOOR_X, p.y - STAIRS_END) < 3.3) state.deployStairs();
