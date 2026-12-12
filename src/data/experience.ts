@@ -5,20 +5,26 @@
  */
 
 export interface ExperienceEntry {
+  id: string;
   title: string;
   organization: string;
   location?: string;
   focus?: string;
+  date?: string;
+  relatedProject?: string;
+  description?: string[];
   responsibilities: string[];
   emphasis: "primary" | "brief";
 }
 
 export const researchExperience: ExperienceEntry[] = [
   {
-    title: "Research Assistant",
+    id: "york-lig",
+    title: "Undergraduate Research Assistant",
     organization: "York University — Lassonde School of Engineering",
     location: "Toronto, Ontario",
     focus: "Laser-induced graphene sensors, with a focus on humidity sensing.",
+    relatedProject: "lig-research",
     responsibilities: [
       "Review academic research related to LIG sensors",
       "Summarize materials and fabrication methods",
@@ -33,22 +39,36 @@ export const researchExperience: ExperienceEntry[] = [
 
 export const workExperience: ExperienceEntry[] = [
   {
-    // Title/employer confirmed by Harshil. General role duties requested by
-    // Harshil and aligned with Brampton's published Location Supervisor role.
-    // Dates and quantified achievements have not been supplied.
-    title: "Location Supervisor",
-    organization: "City of Brampton — Municipal Elections",
-    location: "Brampton, Ontario",
-    responsibilities: [
-      "Coordinate voting-location setup, supplies and closing procedures",
-      "Support election staff and organize tasks to keep voting operations running smoothly",
-      "Manage voter flow and respond to general questions with a calm, professional approach",
-      "Communicate staffing, equipment and operational issues to the Ward Manager or Election Office",
-      "Follow election procedures and support the secure handling of ballots, documents and equipment",
+    id: "arbalest-mechanical",
+    title: "Mechanical Team Member",
+    organization: "Arbalest Rocketry · York University",
+    responsibilities: ["Contribute to SolidWorks design and machining for the ground test stand."],
+    description: [
+      "On Arbalest Rocketry’s Mechanical Team, I’ve contributed to design and machining work for the team’s ground test stand. One of the projects I’ve worked on is the tank inverter, a mechanical fixture that lets the team reposition a cylinder during ground testing. My involvement has given me a chance to work on the design in SolidWorks and spend time in the shop, where I can see how decisions in CAD affect the way parts are made and put together.",
     ],
     emphasis: "primary",
   },
   {
+    id: "york-machine-shop",
+    title: "Machine Shop Experience",
+    organization: "York University",
+    responsibilities: ["Hands-on experience in the university machine shop."],
+    emphasis: "primary",
+  },
+  {
+    id: "brampton-election",
+    title: "Location Supervisor, 2026 Municipal Election",
+    organization: "City of Brampton",
+    location: "Brampton, Ontario",
+    responsibilities: ["Coordinated polling site setup, voter flow, and closing."],
+    description: [
+      "I supervised a voting location during Brampton’s 2026 municipal election. Before the polls opened, I coordinated the site setup, checked that supplies and equipment were ready, and helped election staff get organized. During voting, I kept an eye on how people were moving through the site, answered general questions, and supported staff when they needed help. When staffing or equipment issues needed attention beyond the site, I communicated them to the Ward Manager or Election Office.",
+      "I also coordinated closing procedures and supported the secure handling of ballots, election documents, and equipment. What I enjoyed about the role was the mix of planning and responding in real time. I had to keep the location running smoothly while making sure voters knew where to go and staff knew who to turn to when something came up.",
+    ],
+    emphasis: "primary",
+  },
+  {
+    id: "gore-meadows",
     title: "Concessions Attendant",
     organization: "City of Brampton — Gore Meadows Community Centre",
     location: "Brampton, Ontario",
@@ -61,68 +81,15 @@ export const workExperience: ExperienceEntry[] = [
     emphasis: "primary",
   },
   {
+    id: "plasp-it",
     title: "Information Technology Intern",
-    organization: "PLASP Child Care Services — Head Office",
-    responsibilities: [
-      "Reprogrammed and configured tablets, supported device updates",
-      "Completed data entry, organization and analysis",
-      "Supported technology-related administrative tasks in a professional head-office environment",
+    organization: "PLASP Child Care Services · Head Office",
+    responsibilities: ["Configured tablets and supported software updates and record organization."],
+    description: [
+      "At PLASP’s head office, I helped prepare tablets for use by reprogramming and configuring devices and supporting software updates. I also worked on data entry, record organization, and basic analysis. The internship gave me a look at how an organization supports its devices alongside the administrative work that goes with them.",
+      "I enjoyed the hands-on side of setting up the tablets, and the record work made me pay closer attention to consistency. When you’re working across multiple devices, getting the setup right on one is only part of the job. It also matters that the next device is prepared the same way and that the information people rely on is accurate and easy to find.",
     ],
     emphasis: "primary",
-  },
-  {
-    title: "Food and Beverage Team Member",
-    organization: "Canada's Wonderland",
-    responsibilities: [
-      "Served guests in a high-volume environment as part of a team",
-      "Prepared and handled food following health and safety procedures",
-    ],
-    emphasis: "brief",
-  },
-  {
-    title: "Restaurant Crew Member",
-    organization: "BarBurrito",
-    responsibilities: [
-      "Prepared customer orders and provided customer service",
-      "Handled food safely and worked efficiently during busy periods",
-    ],
-    emphasis: "brief",
-  },
-];
-
-/**
- * VOLUNTEERING & COMMUNITY — supporting roles, kept intentionally compact.
- * Accuracy notes: the hospital role involved no medical advice, patient
- * records or clinical duties; the classroom role was not formal teaching,
- * tutoring employment or independent supervision.
- */
-export const volunteerExperience: ExperienceEntry[] = [
-  {
-    title: "Front Desk Volunteer",
-    organization: "William Osler Health System — Etobicoke General Hospital",
-    location: "Etobicoke, Ontario",
-    focus:
-      "First point of contact for patients, visitors and families — wayfinding, general questions and a welcoming front-desk presence.",
-    responsibilities: [
-      "Welcomed patients, visitors and family members and provided directions to departments, clinics and waiting areas",
-      "Answered general questions within the limits of the volunteer role, with patience and empathy",
-      "Communicated with hospital staff when further support was required",
-      "Respected hospital privacy and confidentiality expectations",
-    ],
-    emphasis: "brief",
-  },
-  {
-    title: "Grade 1 Classroom Volunteer",
-    organization: "Former elementary school",
-    location: "Brampton, Ontario",
-    focus:
-      "Returned to my former Grade 1 teacher's classroom to support young students with activities, organization and individual learning tasks.",
-    responsibilities: [
-      "Supported students during lessons — helping them understand instructions, complete work and stay engaged",
-      "Provided individual assistance and encouragement when students needed extra support",
-      "Helped the teacher organize classroom materials and prepare activities",
-    ],
-    emphasis: "brief",
   },
 ];
 
@@ -160,6 +127,7 @@ export const education = [
  */
 export const leadership: ExperienceEntry[] = [
   {
+    id: "york-orientation",
     title: "Orientation Week Leader",
     organization: "York University",
     responsibilities: [

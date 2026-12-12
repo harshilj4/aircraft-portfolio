@@ -1,21 +1,41 @@
 "use client";
 
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { useAppStore } from "@/stores/useAppStore";
 import { getProfile, demote, type Tier, type PerfProfile } from "@/lib/device";
+import { resolveFlightEntry } from "@/lib/flightLinks";
 import { useIsTouch } from "@/hooks/useIsMobile";
 import ExteriorScene from "./three/ExteriorScene";
+import AirportScene from "./three/AirportScene";
 const CabinScene = lazy(() => import("./three/CabinScene"));
-import Hud from "./ui/Hud";
+
 import SectionPanel from "./ui/SectionPanel";
+import { usePanelHistory } from "@/hooks/usePanelHistory";
 import AircraftMap from "./ui/AircraftMap";
-import LandingOverlay from "./ui/LandingOverlay";
+
 import LoadingGate from "./ui/LoadingGate";
-import ControlsHint from "./ui/ControlsHint";
+
 import TouchControls from "./ui/TouchControls";
-import FlightConditions from "./ui/FlightConditions";
+
+import DepartureHud from "./ui/DepartureHud";
+import RecruiterEntry from "./ui/RecruiterEntry";
+
+class SceneFallback extends Component<{children: ReactNode}, {failed: boolean}> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <div className="fixed inset-0 z-[90] grid place-items-center bg-slate-950 p-5 text-white">
+      <RecruiterEntry />
+      <div className="flight-console"><p className="mb-4">The 3D scene is unavailable on this device.</p>
+        <Link className="flight-action flight-action-primary" href="/recruiter#projects">View projects</Link>
+      </div>
+    </div>;
+    return this.props.children;
+  }
+}
 
 /**
  * The 3D experience — one build for every device. Exterior dawn cruise ⇄
@@ -79,18 +99,18 @@ function RenderBudget({ profile }: { profile: PerfProfile }) {
     if (q.elapsed < 2) return;
     const missed = q.slow / q.frames;
     let next = q.dpr;
-    if (missed > .12) { next = Math.max(.75, q.dpr - .15); q.stable = 0; }
+    if (missed > .12) { next = Math.max(Math.min(profile.dpr[0], q.ceiling), q.dpr - .15); q.stable = 0; }
     else if (missed < .025 && ++q.stable >= 3) { next = Math.min(q.ceiling, q.dpr + .1); q.stable = 0; }
     else if (missed >= .025) q.stable = 0;
     q.elapsed = 0; q.frames = 0; q.slow = 0;
     if (Math.abs(next - q.dpr) > .01) { q.dpr = next; setDpr(next); q.grace = 1; }
   });
   useEffect(() => {
-    let id = 0, last = 0;
-    // A reading panel needs little background motion; spare GPU time for scrolling.
-    const interval = reading ? 1000 / 30 : profile.touch ? 1000 / 60 : 0;
+    let id: number | null = null;
+    let last = 0;
+    // Spend the frame budget on scrolling when the cabin is behind a panel.
+    const interval = reading ? 1000 / 12 : profile.touch ? 1000 / 60 : 0;
     const frame = (now: number) => {
-      if (document.hidden) { last = 0; id = requestAnimationFrame(frame); return; }
       const elapsed = now - last;
       if (!interval || elapsed >= interval - 0.75) {
         last = interval && elapsed >= interval ? now - (elapsed % interval) : now;
@@ -98,37 +118,73 @@ function RenderBudget({ profile }: { profile: PerfProfile }) {
       }
       id = requestAnimationFrame(frame);
     };
-    id = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(id);
+    const syncVisibility = () => {
+      if (id !== null) cancelAnimationFrame(id);
+      id = null;
+      last = 0;
+      if (!document.hidden) id = requestAnimationFrame(frame);
+    };
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      if (id !== null) cancelAnimationFrame(id);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   }, [profile.touch, reading, invalidate]);
   return null;
 }
 
 export default function Experience() {
+  const [initialized, setInitialized] = useState(false);
   const mode = useAppStore((s) => s.mode);
   const tierOverride = useAppStore((s) => s.tier);
   const setTier = useAppStore((s) => s.setTier);
   const setReducedMotion = useAppStore((s) => s.setReducedMotion);
-  const enterInterior = useAppStore((s) => s.enterInterior);
-  const reducedMotion = useAppStore((s) => s.reducedMotion);
+  const curtain = useRef<HTMLDivElement>(null);
+  const reducedMotion = useAppStore(s => s.reducedMotion);
+  const departure = useAppStore(s => s.departure);
   const timeOfDay = useAppStore((s) => s.timeOfDay);
   const scenePending = useAppStore(s => s.scenePending);
+  const shouldWarmCabin = useAppStore(s => s.ready && s.mode === "landing" && s.departure === "arrival");
   const mobile = useIsTouch();
-  const [fade, setFade] = useState(0);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const autoDrops = useRef(0);
+  useLayoutEffect(() => {
+    const { rememberCabin, resumeCabin, viewCruise, board, requestJump } = useAppStore.getState();
+    const entry = resolveFlightEntry(location.search);
+    if (entry.type === "cruise") viewCruise();
+    else if (entry.type === "cabin") {
+      board(entry.section);
+      requestJump(entry.section, entry.exhibit);
+    } else resumeCabin();
+    setInitialized(true);
+    window.addEventListener("pagehide", rememberCabin);
+    return () => {
+      window.removeEventListener("pagehide", rememberCabin);
+      rememberCabin();
+    };
+  }, []);
 
+  usePanelHistory();
   const profile = useMemo(() => getProfile(tierOverride ?? undefined), [tierOverride, mobile]);
 
   useEffect(() => {
     if (!useAppStore.getState().tier) setTier(getProfile().tier);
-    const conditions = ["morning", "evening", "midnight"] as const;
-    useAppStore.getState().setTimeOfDay(conditions[Math.floor(Math.random() * conditions.length)]);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setReducedMotion(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!shouldWarmCabin) return;
+    const warmCabin = () => { void import("./three/CabinScene").catch(() => undefined); };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warmCabin, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warmCabin, 250);
+    return () => window.clearTimeout(id);
+  }, [shouldWarmCabin]);
 
   /** Sustained-low-FPS safety net: at most two automatic steps down. */
   const onDecline = () => {
@@ -142,25 +198,15 @@ export default function Experience() {
     }
   };
 
-  // boarding choreography
-  useEffect(() => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    if (mode === "boarding") {
-      const flight = reducedMotion ? 100 : 1150;
-      timers.current.push(
-        setTimeout(() => setFade(1), flight),
-        setTimeout(() => enterInterior(), flight + 520)
-      );
-    }
-    if (mode === "interior" && !scenePending) timers.current.push(setTimeout(() => setFade(0), 120));
-    if (mode === "landing") setFade(0);
-    return () => timers.current.forEach(clearTimeout);
-  }, [mode, enterInterior, reducedMotion, scenePending]);
+  const cinematic = departure === "takeoff" || departure === "airborne";
+  const cabin = mode === "interior" && departure !== "takeoff";
 
+  if (!initialized) return null;
   return (
-    <div className="flight-experience fixed inset-0 bg-[#050a12]" data-time-of-day={timeOfDay}>
+    <SceneFallback><div className="flight-experience fixed inset-0 bg-[#050a12]" data-time-of-day={timeOfDay}>
       <Canvas
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+        resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
         frameloop="demand"
         dpr={profile.dpr}
         /* `flat` = NoToneMapping. R3F defaults to ACES filmic, which crushes a
@@ -180,8 +226,10 @@ export default function Experience() {
         <RenderBudget profile={profile} />
         <PerformanceMonitor iterations={7} threshold={0.75} bounds={() => profile.touch ? [42, 58] : [48, 85]} onDecline={onDecline}>
           <Suspense fallback={null}>
-            {mode === "interior" ? (
-              <CabinScene profile={profile} />
+            {cabin ? (
+              <CabinScene curtain={curtain} profile={profile} />
+            ) : departure !== "cruise" ? (
+              <AirportScene curtain={curtain} key={cinematic ? "film" : "apron"} profile={profile} />
             ) : (
               <ExteriorScene profile={profile} />
             )}
@@ -190,23 +238,17 @@ export default function Experience() {
         </PerformanceMonitor>
       </Canvas>
 
-      {/* boarding fade */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 z-[60] bg-[#101720] transition-opacity duration-500"
-        style={{ opacity: fade }}
-      />
-      {mode === "interior" && scenePending && <div className="pointer-events-none fixed inset-0 z-[61] flex items-center justify-center text-sm tracking-widest text-[#e7d4b5]" role="status">Preparing your cabin…</div>}
+      {cabin && scenePending && <div className="flight-loading" role="status">Preparing your cabin…</div>}
+      {!reducedMotion && (departure==="airborne" || departure==="unbuckle" || departure==="belted" || departure==="takeoff") &&
+        <div key={departure} ref={curtain} className={"flight-dissolve "+departure} aria-hidden="true"/>}
 
       <LoadingGate />
-      <LandingOverlay />
-      <ControlsHint />
+
+      <DepartureHud />
       <TouchControls />
-      <Hud />
-      <FlightConditions />
       <SectionPanel />
       <AircraftMap />
-    </div>
+    </div></SceneFallback>
   );
 }
 

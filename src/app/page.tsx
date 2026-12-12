@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { personal } from "@/data/personal";
 import { links } from "@/data/links";
+import RecruiterEntry from "@/components/ui/RecruiterEntry";
 
 // The 3D experience is client-only and code-split — recruiters who go
 // straight to /recruiter never download the Three.js bundle.
@@ -11,8 +12,10 @@ const Experience = dynamic(() => import("@/components/Experience"), {
   ssr: false,
   loading: () => (
     <div className="fixed inset-0 flex items-center justify-center bg-paper-100">
+      <RecruiterEntry />
       <div className="readout text-xs uppercase tracking-[0.3em] text-ink-400">
         Preparing aircraft…
+        <Link className="mt-4 block underline" href="/recruiter#projects">View projects</Link>
       </div>
     </div>
   ),

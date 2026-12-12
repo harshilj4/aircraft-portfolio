@@ -38,7 +38,8 @@ export default function RootLayout({
     <html lang="en">
       {/* touch-manipulation removes the 300ms double-tap-zoom delay on HUD
           buttons without disabling pinch-zoom for accessibility */}
-      <body className="min-h-screen touch-manipulation bg-paper-100 text-ink-900 antialiased">
+      {/* Writing-assistant extensions can add attributes to body before hydration. */}
+      <body suppressHydrationWarning className="min-h-screen touch-manipulation bg-paper-100 text-ink-900 antialiased">
         {children}
       </body>
     </html>

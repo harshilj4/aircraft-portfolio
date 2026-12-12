@@ -4,50 +4,99 @@ import * as THREE from "three";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { useAppStore } from "@/stores/useAppStore";
 
 type SeatPosition = { x: number; z: number; rotation?: number };
-const PARTS = [
-  { size: [.83,.25,.95], at: [0,-.71,0], color: "#70442d" },
-  { size: [.77,.19,.79], at: [-.04,-.49,0], color: "#cdbb9e" },
-  { size: [.23,1.04,.83], at: [.34,.03,0], color: "#cdbb9e" },
-  { size: [.27,.27,.72], at: [.37,.63,0], color: "#b8a080" },
-  { size: [.74,.16,.14], at: [-.03,-.22,-.48], color: "#976b49" },
-  { size: [.74,.16,.14], at: [-.03,-.22,.48], color: "#976b49" },
-  { size: [.46,.25,.55], at: [0,-.87,0], color: "#252c32" },
-  { size: [.025,.28,.53], at: [.475,-.12,0], color: "#866749" },
-  { size: [.028,.018,.66], at: [.205,.5,0], color: "#eadbc4" },
-];
+// Build one upholstered club seat, including piping, shells and metal inlays.
+// Vertex colours let every copy share one material and one draw call.
+function buildClubSeat() {
+  const parts: THREE.BufferGeometry[] = [];
+  function piece(size: [number,number,number], at: [number,number,number], finish: string, radius: number, tilt = 0) {
+    const [width,height,depth] = size;
+    const shape = new RoundedBoxGeometry(width,height,depth,1,Math.min(...size, radius * 2) * .48);
+    shape.rotateZ(tilt);
+    shape.translate(...at);
+    const points = shape.getAttribute("position");
+    const normals = shape.getAttribute("normal");
+    const color = new THREE.Color(finish);
+    const colors = new Float32Array(points.count * 3);
+    for (let i = 0; i < points.count; i++) {
+      const heightFactor = THREE.MathUtils.smoothstep(points.getY(i), -.99, .78);
+      const light = (.48 + .56 * heightFactor) * (.92 + .14 * normals.getY(i));
+      colors.set([color.r * light, color.g * light, color.b * light], i * 3);
+    }
+    shape.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    parts.push(shape);
+  }
+  const leather = "#d9b992", highlight = "#eed5b1", shell = "#314456", walnut = "#67432d", satin = "#d0ad77";
+  piece([.58,.23,.69], [0,-.885,0], "#293038", .07);
+  piece([.81,.19,.94], [0,-.70,0], shell, .085);
+  piece([.805,.034,.925], [0,-.606,0], satin, .017);
+  piece([.76,.205,.83], [-.04,-.5,0], leather, .094);
+  piece([.25,1.19,.92], [.335,.005,0], shell, .115, -.095);
+  piece([.065,.87,.80], [.457,.07,0], walnut, .032, -.095);
+  piece([.03,.69,.68], [.493,.11,0], "#856046", .014, -.095);
+  piece([.038,.29,.66], [.481,-.18,0], "#293845", .018, -.095);
+  piece([.04,.018,.59], [.483,-.033,0], satin, .008, -.095);
+  piece([.21,.89,.79], [.211,.062,0], leather, .10, -.13);
+  for (let n = 0; n < 5; n++) {
+    piece([.108,.67,.104], [.102,.032,(n-2)*.109], n % 2 ? "#e4c7a3" : "#e6caa6", .042, -.12);
+  }
+  piece([.23,.28,.73], [.255,.59,0], highlight, .10, -.13);
+  piece([.07,.032,.63], [.15,.49,0], satin, .015, -.13);
+  for (const side of [-1,1]) {
+    piece([.20,.79,.156], [.132,.029,side*.341], "#c7a17d", .075, -.13);
+    piece([.041,.70,.018], [.032,.039,side*.308], highlight, .008, -.13);
+    piece([.74,.39,.145], [-.017,-.409,side*.464], shell, .064);
+    piece([.72,.064,.15], [-.031,-.213,side*.464], walnut, .028);
+    piece([.666,.018,.148], [-.026,-.179,side*.464], satin, .008);
+    piece([.637,.069,.144], [-.017,-.144,side*.464], leather, .032);
+    piece([.062,.032,.048], [-.301,-.169,side*.465], "#a9b9bb", .015);
+  }
+  const merged = mergeGeometries(parts);
+  parts.forEach(part => part.dispose());
+  return merged;
+}
 
 export function ClubSeats({ seats }: { seats: SeatPosition[] }) {
-  const meshes = useRef<THREE.InstancedMesh[]>([]);
+  const geometry = useMemo(buildClubSeat, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  // One bounding volume per lounge lets the renderer skip the entire seat
+  // cluster behind the visitor. Both clusters still share the same upholstery.
+  const rows = useMemo(() => [seats.filter(s=>s.x<0),seats.filter(s=>s.x>=0)], [seats]);
+  return <>{rows.map((row,i)=><SeatCluster key={i} seats={row} geometry={geometry}/>)}</>;
+}
+
+function SeatCluster({seats,geometry}:{seats: SeatPosition[];geometry: THREE.BufferGeometry}) {
+  const mesh = useRef<THREE.InstancedMesh>(null!);
   const { camera } = useThree();
-  const geometries = useMemo(() => PARTS.map(p => new RoundedBoxGeometry(p.size[0],p.size[1],p.size[2],2,Math.min(...p.size)*.3)), []);
-  useEffect(() => () => geometries.forEach(g => g.dispose()), [geometries]);
   useLayoutEffect(() => {
-    const object = new THREE.Object3D();
-    PARTS.forEach((part, n) => {
-      seats.forEach((seat, i) => {
-        const a = seat.rotation ?? 0, [x,y,z] = part.at;
-        object.position.set(seat.x+Math.cos(a)*x+Math.sin(a)*z,y,seat.z-Math.sin(a)*x+Math.cos(a)*z);
-        object.rotation.set(0,a,n===2||n===3?-.09:0);
-        object.updateMatrix(); meshes.current[n].setMatrixAt(i,object.matrix);
-      });
-      meshes.current[n].instanceMatrix.needsUpdate = true;
-      meshes.current[n].computeBoundingSphere();
+    const transform = new THREE.Object3D();
+    seats.forEach(({x,z,rotation}, i) => {
+      transform.position.set(x,0,z);
+      transform.rotation.y = rotation ?? 0;
+      transform.updateMatrix();
+      mesh.current.setMatrixAt(i,transform.matrix);
     });
+    mesh.current.instanceMatrix.needsUpdate = true;
+    mesh.current.computeBoundingSphere();
   }, [seats]);
   const sit = (e: ThreeEvent<MouseEvent>) => {
     if(e.delta>6||e.instanceId===undefined)return;
     const seat=seats[e.instanceId];
-    if(Math.hypot(camera.position.x-seat.x,camera.position.z-seat.z)>3.5)return;
-    e.stopPropagation();useAppStore.getState().setSeatAt({x:seat.x,z:seat.z});
+    if(Math.hypot(camera.position.x-seat.x,camera.position.z-seat.z)>4.2)return;
+    e.stopPropagation();
+    const state=useAppStore.getState();
+    if (state.departure === "find-seat" && seat.x === -18.7 && seat.z > 0) {
+      if (state.nearAssignedSeat) state.sitAssignedSeat();
+      else state.guideBoarding();
+    }
+    else if(state.departure==="cruise" && !state.seatAt) state.setSeatAt({x:seat.x,z:seat.z});
   };
-  return <group>
-    {PARTS.map((p,i)=><instancedMesh key={i} ref={m=>{if(m)meshes.current[i]=m;}} args={[geometries[i],undefined,seats.length]} onClick={sit}>
-      <meshLambertMaterial color={p.color}/>
-    </instancedMesh>)}
-  </group>;
+  return <instancedMesh ref={mesh} args={[geometry, undefined, seats.length]} onClick={sit}>
+    <meshStandardMaterial vertexColors roughness={.57} metalness={.055} />
+  </instancedMesh>;
 }
 
 /** CC0 Poly Haven chair, normalized once and rendered with two diffuse maps.

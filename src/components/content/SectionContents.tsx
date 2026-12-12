@@ -5,20 +5,23 @@
  * the mobile guided tour, and (with different layout) Recruiter Mode.
  */
 
+import Link from "next/link";
 import { personal } from "@/data/personal";
 import { links, getEmail, getMailto } from "@/data/links";
-import { projects, type Project } from "@/data/projects";
+import { orderedProjects, projects, type Project } from "@/data/projects";
 import { skillGroups } from "@/data/skills";
 import {
   researchExperience,
   workExperience,
-  volunteerExperience,
+  type ExperienceEntry,
   education,
   leadership,
   certifications,
 } from "@/data/experience";
 import { siteConfig } from "@/data/config";
 import ProjectDetail from "./ProjectDetail";
+import { useAppStore } from "@/stores/useAppStore";
+import { projectPoster, rolePoster, getExperienceRole } from "@/data/cabinExhibits";
 
 /* ────────────── shared bits ────────────── */
 
@@ -100,21 +103,23 @@ export function AboutContent() {
 /* ────────────── Projects ────────────── */
 
 export function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const thumbnail = projectPoster(project);
   return (
     <button
       type="button"
+      data-project-card={project.id}
       onClick={onOpen}
-      className="group w-full rounded-lg border border-paper-400/20 bg-paper-200/70 p-4 text-left transition hover:border-signal/60 hover:bg-paper-300/70"
+      className="exhibit-card group text-left"
     >
-      <div className="mb-1 flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full" style={{ background: project.accent }} aria-hidden />
-        <span className="label">{project.category[0]}</span>
-        <span className="ml-auto font-mono text-[0.6rem] uppercase tracking-widest text-paper-400">{project.status}</span>
-      </div>
-      <div className="font-semibold text-ink-900 group-hover:text-signal">{project.title}</div>
-      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-400">{project.summary}</p>
-      <div className="mt-2 font-mono text-[0.65rem] uppercase tracking-widest text-signal opacity-0 transition group-hover:opacity-100">
-        Open exhibit ▸
+      {thumbnail && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={thumbnail} alt="" loading="lazy" decoding="async" className={project.youtubeId ? "demo-art" : ""} />
+      )}
+      <div className="min-w-0">
+        <p className="project-kicker">{project.category[0]}</p>
+        <p className="font-semibold leading-tight text-ink-900 group-hover:underline">{project.title}</p>
+        <p className="mt-1.5 text-sm leading-snug text-ink-800">{project.summary}</p>
+        <span className="project-open">View project ↗</span>
       </div>
     </button>
   );
@@ -129,25 +134,11 @@ export function ProjectsContent({
 }) {
   const active = projects.find((p) => p.id === openProject);
   if (active) {
-    return (
-      <div>
-        <button
-          type="button"
-          onClick={() => setProject(null)}
-          className="mb-4 font-mono text-xs uppercase tracking-widest text-signal hover:text-signal-deep"
-        >
-          ← All exhibits
-        </button>
-        <ProjectDetail project={active} />
-      </div>
-    );
+    return <ProjectDetail project={active} titleInPanel />;
   }
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-ink-600">
-        Each exhibit documents a real build — problem, process, hardware, testing and lessons learned.
-      </p>
-      {projects.map((p) => (
+    <div className="exhibit-gallery">
+      {orderedProjects.map((p) => (
         <ProjectCard key={p.id} project={p} onOpen={() => setProject(p.id)} />
       ))}
     </div>
@@ -189,83 +180,51 @@ export function ResearchContent() {
 
 /* ────────────── Briefing: experience / education / resume ────────────── */
 
-export function BriefingContent() {
+function ExperienceDescription({ paragraphs }: { paragraphs: NonNullable<ExperienceEntry["description"]> }) {
+  return <div className="space-y-3 leading-relaxed text-ink-800">
+    {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+  </div>;
+}
+
+export function RoleDetails({ id }: { id: string }) {
+  const role = getExperienceRole(id);
+  if (!role) return null;
+  const context = [role.location, role.date].filter(Boolean).join(" · ");
+  return <article className="role-detail">
+    <div className="role-context">
+      <p className="font-semibold text-ink-900">{role.organization}</p>
+      {context && <p className="text-sm text-ink-600">{context}</p>}
+    </div>
+    {role.focus && <p className="text-ink-800">{role.focus}</p>}
+    {role.description ? <ExperienceDescription paragraphs={role.description} /> : role.responsibilities.length === 1
+      ? <p className="text-ink-800">{role.responsibilities[0]}</p>
+      : <ul className="list-disc space-y-2 pl-5 text-ink-800">
+        {role.responsibilities.map(item => <li key={item}>{item}</li>)}
+      </ul>}
+    {role.relatedProject && <Link className="inline-flex min-h-11 items-center font-semibold underline"
+      href={"/projects/" + role.relatedProject} onNavigate={useAppStore.getState().rememberCabin}>View related work →</Link>}
+  </article>;
+}
+
+export function BriefingContent({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <div className="space-y-7">
-      <div className="flex flex-wrap items-center gap-3">
-        <ResumeAction large />
-        <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="btn">
-          LinkedIn ↗
-        </a>
-      </div>
-
-      <div>
-        <h4 className="label mb-3">Research experience</h4>
-        {researchExperience.map((e) => (
-          <div key={e.title} className="rounded-lg border border-paper-400/20 bg-paper-200/70 p-4">
-            <div className="font-semibold text-ink-900">{e.title}</div>
-            <div className="text-sm text-signal">{e.organization}</div>
-            {e.focus && <p className="mt-1 text-sm text-ink-600">{e.focus}</p>}
-            <ul className="mt-2 space-y-1">
-              {e.responsibilities.map((r) => (
-                <li key={r} className="flex gap-2 text-sm text-ink-600">
-                  <span className="text-signal" aria-hidden>▸</span>
-                  {r}
-                </li>
-              ))}
-            </ul>
-          </div>
+      <ol className="experience-list">
+        {[...researchExperience, ...workExperience].map((role) => (
+          <li key={role.id}>
+            <button type="button" className="role-index-entry" data-role-card={role.id}
+              onClick={() => onOpen(role.id)}>
+              <img src={rolePoster(role.id)} width="106" height="72" loading="lazy" alt="" />
+              <span className="role-index-copy">
+                <strong>{role.title}</strong>
+                <span className="role-index-organization">{role.organization}{role.date && " · " + role.date}</span>
+                <span className="role-index-summary">{role.responsibilities[0]}</span>
+              </span>
+              <span className="role-index-arrow" aria-hidden="true">→</span>
+            </button>
+          </li>
         ))}
-      </div>
-
-      <div>
-        <h4 className="label mb-3">Work experience</h4>
-        <div className="space-y-3">
-          {workExperience.map((e) => (
-            <div key={e.title + e.organization} className="rounded-lg border border-paper-400/20 bg-paper-200/70 p-4">
-              <div className="font-semibold text-ink-900">{e.title}</div>
-              <div className="text-sm text-ink-400">{e.organization}</div>
-              {e.emphasis === "primary" ? (
-                <ul className="mt-2 space-y-1">
-                  {e.responsibilities.map((r) => (
-                    <li key={r} className="flex gap-2 text-sm text-ink-600">
-                      <span className="text-paper-400" aria-hidden>▸</span>
-                      {r}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-1 text-sm text-ink-400">{e.responsibilities[0]}</p>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h4 className="label mb-3">Volunteering & community</h4>
-        <div className="space-y-3">
-          {volunteerExperience.map((e) => (
-            <div key={e.title} className="rounded-lg border border-paper-400/20 bg-paper-200/70 p-4">
-              <div className="font-semibold text-ink-900">{e.title}</div>
-              <div className="text-sm text-ink-400">
-                {e.organization}
-                {e.location ? ` · ${e.location}` : ""}
-              </div>
-              {e.focus && <p className="mt-1 text-sm text-ink-600">{e.focus}</p>}
-              <ul className="mt-2 space-y-1">
-                {e.responsibilities.map((r) => (
-                  <li key={r} className="flex gap-2 text-sm text-ink-600">
-                    <span className="text-paper-400" aria-hidden>▸</span>
-                    {r}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-
+      </ol>
       <div>
         <h4 className="label mb-3">Education</h4>
         <div className="space-y-3">

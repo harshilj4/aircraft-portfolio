@@ -18,7 +18,7 @@ export default function LoadingGate() {
         <div className="my-6 flight-rule" />
         <p role="status" className="text-sm text-ink-600">Preparing your flight{total > 0 ? ` · ${loaded} of ${total} assets` : "…"}</p>
         <p className="mt-2 text-xs leading-relaxed text-ink-600">Explore the aircraft, or open the portfolio directly.</p>
-        <Link href="/recruiter" className="btn mt-6">View portfolio <span aria-hidden>↗</span></Link>
+        <Link href="/recruiter#projects" className="btn mt-6">View projects <span aria-hidden>↗</span></Link>
       </div>
     </motion.div>}
   </AnimatePresence>;

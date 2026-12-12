@@ -9,7 +9,7 @@ import { getSection, sections } from "@/data/sections";
 import { personal } from "@/data/personal";
 import { siteConfig } from "@/data/config";
 import type { Tier } from "@/lib/device";
-import { startAmbience, stopAmbience, uiClick } from "@/lib/audio";
+import { uiClick } from "@/lib/audio";
 import { ResumeAction } from "@/components/content/SectionContents";
 
 /**
@@ -58,11 +58,6 @@ export default function Hud() {
     const t = setTimeout(() => announce(null), 4200);
     return () => clearTimeout(t);
   }, [currentSection, mode, section.zoneName, section.tagline, announce]);
-
-  useEffect(() => {
-    if (soundOn) startAmbience(mode === "interior");
-    else stopAmbience();
-  }, [soundOn, mode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

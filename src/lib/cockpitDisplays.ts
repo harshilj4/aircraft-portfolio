@@ -220,23 +220,17 @@ export function drawMFD(ctx: CanvasRenderingContext2D, w: number, h: number) {
 /** Briefing-room wall display. */
 export function drawBriefing(ctx: CanvasRenderingContext2D, w: number, h: number) {
   screenBase(ctx, w, h, "#ffb454");
-  ctx.textBaseline = "top";
   ctx.textAlign = "center";
-  ctx.fillStyle = "#ffb454";
-  ctx.font = `600 17px ${MONO}`;
-  ctx.fillText("ENGINEERING BRIEFING ROOM", w / 2, 34);
+  ctx.textBaseline = "top";
   ctx.fillStyle = "#f1f4f9";
-  ctx.font = "700 40px 'Segoe UI', sans-serif";
-  ctx.fillText("Experience · Education", w / 2, 70);
-  ctx.fillText("· Resume ·", w / 2, 118);
-  ctx.fillStyle = "#9aa4b8";
-  ctx.font = `17px ${MONO}`;
-  ctx.fillText("RESEARCH ASSISTANT — LIG SENSORS · YORK U", w / 2, 176);
-  ctx.fillText("B.ENG MECHANICAL ENGINEERING — LASSONDE", w / 2, 202);
-  ctx.fillText("WORK · VOLUNTEERING · COMMUNITY ROLES", w / 2, 228);
+  ctx.font = "700 82px 'Segoe UI', sans-serif";
+  ctx.fillText("Experience", w / 2, 86);
+  ctx.fillStyle = "#b8c5d2";
+  ctx.font = "30px 'Segoe UI', sans-serif";
+  ctx.fillText("Research, engineering teams and work", w / 2, 193);
   ctx.fillStyle = "#ffb454";
-  ctx.font = `600 16px ${MONO}`;
-  ctx.fillText("▸ CLICK TO OPEN BRIEFING", w / 2, h - 40);
+  ctx.font = "600 41px 'Segoe UI', sans-serif";
+  ctx.fillText("Open timeline  →", w / 2, h - 110);
   ctx.textAlign = "left";
 }
 
@@ -260,26 +254,24 @@ export function drawSystemsPanel(
   }
   ctx.fillStyle = "#7f8ba0";
   ctx.font = `600 14px ${MONO}`;
-  ctx.fillText("SYSTEMS BAY ▸ CLICK TO OPEN", 22, h - 32);
+  ctx.fillText("OPEN SKILLS  →", 22, h - 32);
 }
 
 /** Comms terminal screen. */
 export function drawComms(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  screenBase(ctx, w, h, "#58e07f");
+  screenBase(ctx, w, h, "#a7cbc8");
   ctx.textBaseline = "top";
-  ctx.fillStyle = "#58e07f";
-  ctx.font = `600 16px ${MONO}`;
-  ctx.fillText("COMMUNICATIONS TERMINAL — UPLINK READY", 26, 24);
-  ctx.fillStyle = "#c9e6d2";
-  ctx.font = `19px ${MONO}`;
-  const rows = [
-    "> CHANNEL 01 ... EMAIL",
-    "> CHANNEL 02 ... LINKEDIN /in/harshil-jadawala",
-    "> CHANNEL 03 ... GITHUB  /harshilj4",
-    "",
-    "> OPEN CHANNEL ▸ CLICK CONSOLE_",
-  ];
-  rows.forEach((r, i) => ctx.fillText(r, 26, 66 + i * 32));
+  ctx.fillStyle = "#fff4dc";
+  ctx.font = "700 61px system-ui";
+  ctx.fillText("Contact", 40, 52);
+  ctx.fillStyle = "#c9d8de";
+  ctx.font = "500 29px system-ui";
+  ctx.fillText("Email, LinkedIn and GitHub", 40, 143);
+  ctx.fillStyle = "#254351";
+  ctx.fillRect(40, 220, w - 80, 85);
+  ctx.fillStyle = "#ffda9c";
+  ctx.font = "650 34px system-ui";
+  ctx.fillText("Open contact details  →", 60, 239);
 }
 
 /** Research-lab display (raster dot animates over this as a mesh). */

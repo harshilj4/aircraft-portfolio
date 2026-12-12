@@ -1,0 +1,284 @@
+.page {
+  --background: #f8f8f6;
+  --surface: #ffffff;
+  --ink: #182631;
+  --muted: #4f5c64;
+  --rule: #d8d9d2;
+  --accent: #225a61;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.container {
+  width: min(100% - 2 * clamp(1rem, 5vw, 3rem), 69rem);
+  margin-inline: auto;
+}
+
+.skipLink {
+  position: absolute;
+  z-index: 20;
+  inset: .75rem auto auto .75rem;
+  transform: translateY(-160%);
+  padding: .55rem .85rem;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.skipLink:focus { transform: none; }
+
+.masthead {
+  background: radial-gradient(ellipse at 75% 90%,#284560,transparent 70%),#101e30;
+  overflow:hidden;
+  color: #fffaf0;
+}
+
+.masthead :focus-visible { outline-color: #edcc96; }
+
+.modeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  min-height: 3.65rem;
+  border-bottom: 1px solid #53606b;
+  color: #edcc96;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.modeBar a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 44px;
+  color: #e4e8e9;
+}
+
+.modeBar a:hover { color: #fff; text-decoration: underline; }
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.4rem 2rem;
+  padding-block: clamp(1.7rem,4vw,3.4rem);
+  isolation:isolate; position:relative; flex-direction:column; align-items:flex-start;
+}
+
+.intro h1 {
+  font-size: clamp(2.55rem, 7.6vw, 4.65rem);
+  font-weight: 750;
+  letter-spacing: -.055em;
+  line-height: .98;
+}
+
+.subtitle { margin-top: .85rem; color: #fffaf0; font-size: clamp(.98rem, 2vw, 1.18rem); }
+.location { margin-top: .15rem; color: #c3ccd2; font-size: .88rem; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: .9rem;
+  border: 1px solid transparent;
+  border-radius: 2rem;
+  font-size: .86rem;
+  font-weight: 650;
+}
+
+.primaryAction { color: #17232e; background: #edcc96; }
+.primaryAction:hover { background: #ffe2b0; }
+.secondaryAction { border-color: #7a8790; color: #fffaf0; }
+.secondaryAction:hover { background: #263644; }
+
+.navigation {
+  border-bottom: 1px solid var(--rule);
+  background: #fff;
+  box-shadow:0 3px 14px #091e3106;
+  position:sticky; top:0; z-index:10;
+}
+
+.navigation ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(.85rem, 2.9vw, 2rem);
+  padding-block: .2rem;
+}
+
+.navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.navigation a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
+
+.section {
+  display: grid;
+  gap: 1rem 2.2rem;
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+  scroll-margin-top: 4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section:last-child { border-bottom: 0; }
+.sectionBody { min-width: 0; }
+
+.sectionHeading {
+  font-size: clamp(1.43rem, 3vw, 1.82rem);
+  font-weight: 740;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+
+.about { display: grid; gap: .8rem; max-width: 66ch; }
+.about p + p, .projectSummary, .roleSummary, .skills p, .contactLead { color: var(--muted); }
+
+.roles { display: grid; }
+
+.role {
+  min-width: 0;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.role:first-child { padding-top: 0; }
+.role:last-child { padding-bottom: 0; border-bottom: 0; }
+.roleHeading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.roleHeading > span { flex-shrink: 0; }
+.role h3, .project h3, .skills h3 { font-size: 1.0625rem; font-weight: 710; line-height: 1.28; }
+.organization { margin-top: .16rem; color: var(--accent); font-size: .9rem; font-weight: 600; }
+.roleSummary { margin-top: .38rem; }
+.meta { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+
+.details { max-width: 68ch; font-size: .875rem; }
+.details summary { width: fit-content; padding-block: .55rem; color: var(--ink); cursor: pointer; font-weight: 650; }
+.details summary:hover { color: var(--accent); }
+.roleDetails { display: grid; gap: .65rem; padding: .1rem 0 .65rem; }
+.responsibilities { padding: 0 0 .65rem 1.25rem; list-style: disc; }
+.responsibilities li + li { margin-top: .2rem; }
+
+.inlineLink,
+.contacts a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .3rem;
+  color: var(--accent);
+  font-size: .88rem;
+  font-weight: 680;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.projects { display: grid; gap: .75rem; }
+.project { display: flex; min-width: 0; }
+
+.projectLink {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto 1fr auto;
+  gap: .6rem;
+  overflow:hidden;
+  border: 1px solid var(--rule);
+  border-radius: .85rem;
+  background: var(--surface);
+}
+
+.projectLink:hover { border-color: var(--accent); }
+.projectLink:hover .projectAction { text-decoration: underline; text-underline-offset: .2em; }
+.projectHeading { display:flex; flex-direction:column; gap:.9rem; }
+.projectHeading>div, .projectSummary,.projectAction { padding-inline:1rem; }
+.projectAction { padding-bottom:1rem; }
+.projectHeading h3 { margin-top: .15rem; }
+.projectHeading > div { min-width: 0; }
+.poster { order:-1; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; background:#17273b; }
+.poster[src*="/demo-"] { object-fit:cover; }
+.projectSummary { font-size: .88rem; }
+.projectAction { color: var(--accent); font-size: .82rem; font-weight: 700; }
+
+.skills { display: grid; gap: 1.25rem 1.75rem; }
+.skills p { margin-top: .3rem; font-size: .9rem; }
+.contacts { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .35rem; }
+.footer { border-top: 1px solid var(--rule); padding-block: .45rem; }
+
+.caseStudy {
+  width: min(100% - 2 * clamp(1rem, 5vw, 3rem), 54rem);
+  margin-inline: auto;
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+.caseNavigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.3rem;
+  margin-bottom: 1.5rem;
+  padding-block: .45rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+@media (min-width: 680px) {
+
+  .section { scroll-margin-top: 3.6rem; }
+  .projects, .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 860px) {
+  .section { grid-template-columns: 11.5rem minmax(0, 1fr); }
+  .sectionHeading { position: sticky; top:5rem; align-self:start; }
+}
+
+@media (max-width: 370px) {
+  .intro h1 { font-size:2.15rem; }
+}
+
+.signature { font:italic 700 1.3rem Georgia,serif; margin-right:.7rem; padding-right:.8rem; border-right:1px solid #fff4; }
+.blueprint { color:#f2d19c; opacity:.76; position:absolute; width:48%; max-height:112%; right:-2%; top:-7%; z-index:-1; pointer-events:none; }
+.intro h1 { font-size:clamp(2.15rem,6vw,4.4rem); }
+.job { padding-left:5.25rem; position:relative; }
+.roleArt { position:absolute; left:0; width:4.1rem; height:4.1rem; object-fit:cover; border-radius:.78rem; }
+.job:first-child .roleArt { top:0; }
+.roleHeading { flex-wrap:wrap; }
+.details summary { min-height:44px; }
+.projectLink { transition:box-shadow .14s; }
+.projectLink:hover { box-shadow:0 8px 24px #14325410; }
+.skills li { background:#edf1f1; border-radius:.75rem; padding:1rem; }
+.skills { gap:.75rem; }
+.sectionHeading { color:#1c4452; }
+.page main { scroll-margin-top:4rem; }
+@media(max-width:830px){
+ .blueprint { opacity:.28; top:5%; width:58%; right:-12%; }
+}
+@media(max-width:679px){
+ .navigation ul { display:grid; grid-template-columns:repeat(3,1fr); gap:0; }
+ .navigation a { display:flex; justify-content:center; font-size:.82rem; }
+ .section,.page main { scroll-margin-top:6.45rem; }
+ .blueprint { display:none; }
+ .roleArt { width:3.1rem; height:3.1rem; }
+ .job { padding-left:0; }
+ .job .roleHeading, .job .organization { margin-left:3.85rem; }
+ .job .roleSummary { margin-top:.8rem; clear:both; }
+ .job .organization { line-height:1.4; }
+ .job .roleArt { float:left; position:static; }
+ .projectLink { min-width:0; }
+ .signature { font-size:1.1rem; margin-right:.35rem; padding-right:.5rem; }
+ .modeBar { font-size:.78rem; }
+}

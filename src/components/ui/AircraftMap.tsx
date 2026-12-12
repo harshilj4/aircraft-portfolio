@@ -1,8 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { useCallback, useRef } from "react";
 import { useAppStore } from "@/stores/useAppStore";
+import { projectExhibits, roleExhibits } from "@/data/cabinExhibits";
 import { sections } from "@/data/sections";
+import { useDialogKeyboard } from "@/hooks/useDialogKeyboard";
 
 /** The drawing shows location; full-size HTML buttons carry readable labels. */
 export default function AircraftMap() {
@@ -10,24 +13,28 @@ export default function AircraftMap() {
   const toggleMap = useAppStore(s => s.toggleMap);
   const mode = useAppStore(s => s.mode);
   const currentSection = useAppStore(s => s.currentSection);
+  const reducedMotion = useAppStore(s => s.reducedMotion);
   const requestJump = useAppStore(s => s.requestJump);
   const board = useAppStore(s => s.board);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(()=>toggleMap(false),[toggleMap]);
+  useDialogKeyboard(mapOpen,mapRef,closeRef,close,"[data-map-trigger]");
   const go = (id: (typeof sections)[number]["id"]) => {
     if (mode === "interior") requestJump(id);
     else board(id);
   };
   const sx = (i: number) => 108 + i * (612 / (sections.length - 1));
   return <AnimatePresence>
-    {mapOpen && <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/45 p-3 sm:p-4"
+    {mapOpen && <motion.div ref={mapRef} initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={reducedMotion ? {duration:0} : undefined}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/65 backdrop-blur-sm p-3 sm:p-4"
       onClick={() => toggleMap(false)} role="dialog" aria-modal="true" aria-label="Cabin map">
-      <motion.div initial={{y:14,opacity:0}} animate={{y:0,opacity:1}} exit={{y:14,opacity:0}}
-        transition={{duration:.2}} className="paper max-h-[92dvh] w-full max-w-3xl overflow-y-auto"
+      <motion.div initial={{y:reducedMotion?0:14,opacity:0}} animate={{y:0,opacity:1}} exit={{y:reducedMotion?0:14,opacity:0}}
+        transition={{duration:reducedMotion?0:.2}} className="paper cabin-map max-h-[92dvh] w-full max-w-3xl overflow-y-auto"
         onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 border-b-[1.5px] border-ink-900 px-4 py-3">
-          <span className="index-num text-sm">▦</span>
-          <div><div className="label">Navigation</div><h2 className="display text-xl text-ink-900">Cabin Plan</h2></div>
-          <button type="button" className="btn btn--sm ml-auto" aria-label="Close cabin map" onClick={() => toggleMap(false)}>
+        <div className="map-heading sticky top-0 z-10 flex items-center gap-3 px-5 py-3">
+          <div><h2 className="text-xl font-semibold tracking-tight">Cabin map</h2><p className="text-sm">Choose a stop to move there.</p></div>
+          <button ref={closeRef} type="button" className="ml-auto min-h-11 min-w-11 rounded-full border border-white/30 px-3 text-sm hover:bg-white/10" aria-label="Close cabin map" onClick={close}>
             ✕<span className="hidden sm:inline">&nbsp;Close</span>
           </button>
         </div>
@@ -46,22 +53,27 @@ export default function AircraftMap() {
               <text x={sx(i)} y={105} fill={currentSection===s.id?"#fff":"var(--color-ink-900)"} fontSize="14" fontWeight="700" fontFamily="monospace" textAnchor="middle">{String(i+1).padStart(2,"0")}</text>
             </g>)}
           </svg>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-3">
             {sections.map((s,i) => <button key={s.id} type="button" onClick={() => go(s.id)}
               aria-label={`Go to ${s.zoneName} — ${s.name}`} aria-current={currentSection===s.id?"location":undefined}
-              className={`flex min-h-[82px] items-start gap-2.5 rounded-lg border p-3 text-left transition-colors hover:bg-paper-300/60 ${currentSection===s.id?"border-ink-600 bg-paper-200":"border-paper-400 bg-paper-50/50"}`}>
+              className={`flex min-h-12 items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors hover:bg-paper-300 sm:min-h-[78px] ${currentSection===s.id?"border-ink-600 bg-paper-300":"border-paper-400 bg-paper-200"}`}>
               <span className="readout mt-0.5 text-xs font-bold text-ink-600">{String(i+1).padStart(2,"0")}</span>
               <span className="min-w-0">
-                <span className="block text-[.65rem] font-semibold uppercase leading-snug tracking-[.06em] text-ink-600">{s.zoneName}</span>
-                <span className="mt-1 block text-[.95rem] font-semibold leading-snug text-ink-900">{s.name}</span>
+                <span className="block text-base font-semibold leading-tight text-ink-900">{s.name}</span>
+                <span className="mt-0.5 block text-xs leading-tight text-ink-600">{s.zoneName}</span>
               </span>
+              {s.id===currentSection && <span className="ml-auto text-xs font-medium text-ink-800">Here</span>}
             </button>)}
           </div>
         </div>
-        <div className="hazard"/>
-        <p className="px-4 py-3 text-center text-xs leading-relaxed text-ink-600">
-          {mode==="interior"?"Select a zone to move there instantly — walking is optional.":"Select a zone to board directly at that section."}
-        </p>
+        {mode==="interior" && <div className="map-index">
+          {[projectExhibits,roleExhibits].map((items,i)=><details key={i}>
+            <summary>{i ? "Experience" : "Projects & research"} <span>{items.length} screens</span></summary>
+            {items.map(item=><button key={item.key} onClick={()=>requestJump("role" in item.destination ? "briefing" : item.destination.research ? "research" : "projects", item.key)}>
+              <span><small>{item.label}</small>{item.title}</span><span aria-hidden>→</span>
+            </button>)}
+          </details>)}
+        </div>}
       </motion.div>
     </motion.div>}
   </AnimatePresence>;

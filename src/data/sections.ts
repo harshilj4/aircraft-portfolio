@@ -22,22 +22,22 @@ export interface Section {
 export const sections: Section[] = [
   {
     id: "cockpit",
-    name: "About Me",
-    zoneName: "Cockpit",
+    name: "About",
+    zoneName: "Forward Lounge",
     tagline: "About me and career direction",
     x: -21,
   },
   {
     id: "projects",
     name: "Projects",
-    zoneName: "Main Cabin",
+    zoneName: "Design Studio",
     tagline: "Engineering project exhibition",
-    x: -8,
+    x: -11.45,
   },
   {
     id: "research",
     name: "Research",
-    zoneName: "Research Laboratory",
+    zoneName: "Research Alcove",
     tagline: "Laser-induced graphene research",
     x: 3,
   },

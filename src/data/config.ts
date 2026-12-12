@@ -27,7 +27,7 @@ export const siteConfig = {
    * Set a flag to true ONLY after Harshil confirms the claim is accurate.
    */
   confirmed: {
-    coralVisionPlacement: false, // "2nd place at UNHack" — confirm before showing
+    coralVisionPlacement: true, // Confirmed in the V2 brief
     orientationLeader: false, // York Orientation Week Leader — confirm role was accepted/completed
     certifications: false, // First Aid / Food Handler / WHMIS etc. — confirm each before listing
     servoMeasurements: false, // turret servo dimensions — confirm before publishing as specs

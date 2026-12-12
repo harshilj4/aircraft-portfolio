@@ -5,14 +5,14 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const workspaceProject = path.resolve(root, '../../outputs/aircraft-portfolio-copy');
 const project = fs.existsSync(path.join(workspaceProject, 'node_modules')) ? workspaceProject : path.resolve(root, '../../..');
 const T = await import(pathToFileURL(path.join(project, 'node_modules/three/build/three.module.js')).href);
-function parse(file, translation = [0, 0, 0]) {
+function parse(file, translation = [0, 0, 0], isEngine = false) {
   const lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/);
   const mats = [], objects = []; let n = 0;
   while (n < lines.length) {
     const line = lines[n++].trim();
     if (line.startsWith('MATERIAL')) mats.push({ name: line.match(/"([^"]+)"/)[1], rgb: line.match(/rgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/).slice(1).map(Number) });
     if (line !== 'OBJECT poly') continue;
-    const o = { name: '', texture: null, vertices: [], faces: [], mats };
+    const o = { name: '', texture: null, vertices: [], faces: [], mats, isEngine };
     while (n < lines.length) {
       const l = lines[n++].trim();
       if (l.startsWith('name ')) o.name = JSON.parse(l.slice(5));
@@ -34,9 +34,23 @@ function parse(file, translation = [0, 0, 0]) {
   return objects;
 }
 // AC3D uses Y up; FlightGear's offsets use Z up.
-const objects = [...parse('CRJ700.ac'), ...parse('CRJ700-engine.ac', [6.796, -.31, -2.27]), ...parse('CRJ700-engine.ac', [6.796, -.31, 2.27])];
-const drop = /Wire|CargoRoom|Int$|Well|RAT|Stair|Landing|Gear[LR]Door/i;
+const objects = [...parse('CRJ700.ac'), ...parse('CRJ700-engine.ac', [6.796, -.31, -2.27],true), ...parse('CRJ700-engine.ac', [6.796, -.31, 2.27],true)];
+const drop = /Wire|CargoRoom|Int$|RAT|Stair|Landing|Gear[LRN]Door/i;
 const groups = new Map();
+function materialType(object, source) {
+  if (object.isEngine) {
+    if (/^(Nacelle|Reverser)$/.test(object.name)) return 'nacelle';
+    if (/^(Blades|Cone)$/.test(object.name)) return 'fan';
+    if (object.name === 'Intake') return 'intake';
+    if (object.name === 'Nozzle') return 'exhaust';
+    return 'recess';
+  }
+  if (/Well/i.test(object.name)) return 'recess';
+  if (/Windows|Glass/i.test(object.name + source.name)) return 'glass';
+  if (/Slats|Flap|Spoiler/i.test(object.name)) return 'wing-control';
+  if (/Chrome|Metal/i.test(object.name + source.name)) return 'chrome';
+  return object.texture ? 'paint' : 'solid';
+}
 for (const o of objects.filter(o => !drop.test(o.name))) {
   const normals = o.vertices.map(() => new T.Vector3());
   for (const f of o.faces) {
@@ -48,7 +62,7 @@ for (const o of objects.filter(o => !drop.test(o.name))) {
   for (const f of o.faces) {
     if (f.v.length < 3 || (f.flag & 15) !== 0) continue;
     const source = o.mats[f.mat];
-    const type = /Windows|Glass/i.test(o.name + source.name) ? 'glass' : /Chrome|Metal|Slats|Flap|Spoiler/i.test(o.name + source.name) ? 'chrome' : o.texture ? (o.texture === 'engine.png' ? 'engine' : 'paint') : 'solid';
+    const type = materialType(o, source);
     const key = type === 'solid' ? type + source.rgb.join(',') : type;
     if (!groups.has(key)) groups.set(key, { type, rgb: source.rgb, p: [], n: [], uv: [], ix: [] });
     const out = groups.get(key), base = out.p.length / 3;
@@ -75,11 +89,19 @@ function accessor(data, size, componentType, target) {
 }
 const images = ['CRJ700-Blank.png', 'engine.png'].map(name => ({ bufferView: buffer(new Uint8Array(fs.readFileSync(path.join(root, name)))), mimeType: 'image/png' }));
 const materials = [], primitives = [];
+const finishes = {
+  'wing-control': { baseColorFactor:[.048,.065,.085,1], metallicFactor:.26, roughnessFactor:.47 },
+  nacelle: { baseColorFactor:[.040,.056,.078,1], metallicFactor:.32, roughnessFactor:.38 },
+  fan: { baseColorFactor:[.17,.18,.195,1], metallicFactor:.48, roughnessFactor:.48 },
+  intake: { baseColorFactor:[.27,.29,.32,1], metallicFactor:.67, roughnessFactor:.37 },
+  exhaust: { baseColorFactor:[.078,.082,.089,1], metallicFactor:.55, roughnessFactor:.52 },
+  recess: { baseColorFactor:[.014,.018,.025,1], metallicFactor:.12, roughnessFactor:.79 },
+};
 for (const [name, g] of groups) {
-  const pbr = g.type === 'paint' || g.type === 'engine' ? { baseColorTexture: { index: g.type === 'paint' ? 0 : 1 }, metallicFactor: .18, roughnessFactor: .3 } :
+  const pbr = finishes[g.type] ?? (g.type === 'paint' ? { baseColorTexture: { index: 0 }, metallicFactor: .18, roughnessFactor: .3 } :
     g.type === 'glass' ? { baseColorFactor: [.025, .05, .085, 1], metallicFactor: .45, roughnessFactor: .16 } :
     g.type === 'chrome' ? { baseColorFactor: [.62, .68, .74, 1], metallicFactor: .9, roughnessFactor: .2 } :
-    { baseColorFactor: [...g.rgb, 1], metallicFactor: .15, roughnessFactor: .4 };
+    { baseColorFactor: [...g.rgb, 1], metallicFactor: .15, roughnessFactor: .4 });
   const m = materials.length; materials.push({ name, doubleSided: true, pbrMetallicRoughness: pbr });
   const indices = g.p.length / 3 < 65536 ? new Uint16Array(g.ix) : new Uint32Array(g.ix);
   primitives.push({ attributes: { POSITION: accessor(new Float32Array(g.p), 3, 5126, 34962), NORMAL: accessor(new Float32Array(g.n), 3, 5126, 34962), TEXCOORD_0: accessor(new Float32Array(g.uv), 2, 5126, 34962) }, indices: accessor(indices, 1, indices instanceof Uint16Array ? 5123 : 5125, 34963), material: m });

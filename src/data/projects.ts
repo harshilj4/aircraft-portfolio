@@ -11,9 +11,12 @@
  * Order in this array = display order in Recruiter Mode and the cabin.
  */
 
+import { siteConfig } from "./config";
+
 export interface ProjectImage {
   src: string;
   alt: string;
+  caption?: string;
 }
 
 export interface Project {
@@ -21,7 +24,7 @@ export interface Project {
   title: string;
   informalName?: string;
   category: string[];
-  status: "In development" | "Completed" | "Concept";
+  status: "In development" | "Completed" | "Concept" | "Course project" | "Team project";
   summary: string;
   description: string[];
   goal?: string;
@@ -48,7 +51,7 @@ export const projects: Project[] = [
     category: ["Mechatronics", "Computer vision", "Mechanical design", "Prototyping"],
     status: "In development",
     summary:
-      "A computer-vision-controlled pan-and-tilt platform designed to detect and follow a coloured target using a webcam, Python image processing, an Arduino and two servo motors.",
+      "A webcam, Python and two Arduino-controlled servos let this platform track a coloured target.",
     description: [
       "This project explores how computer vision, mechanical design, electronics and programming can be combined into a functional target-tracking system.",
       "A laptop webcam captures live video and identifies a coloured target, initially tested using a green object. Python processes the camera feed, determines the target's position relative to the centre of the frame and sends movement commands to an Arduino.",
@@ -126,48 +129,45 @@ export const projects: Project[] = [
   },
   {
     id: "rc-airplane",
-    title: "Scratch-Built RC Airplane",
-    category: ["Aerospace", "Mechanical design", "Prototyping"],
+    youtubeId: "L-_7fKUDGoE",
+    title: "Twin-Motor Foam Glider Conversion",
+    category: ["Aircraft design", "CAD reconstruction"],
     status: "Completed",
-    summary:
-      "A lightweight remote-controlled aircraft designed, assembled and successfully flown using a custom foam structure and commercially available electronic components.",
+    summary: "I converted an existing foam glider to twin-motor RC and later reconstructed it in SolidWorks.",
     description: [
-      "This project involved building an RC aircraft from the ground up using a lightweight foam airframe and a basic electric propulsion system.",
-      "The aircraft included a motor, propeller, electronic speed controller, battery, receiver and control components. The project required balancing weight, arranging the electronics, assembling the structure and testing the aircraft until it could successfully fly.",
-      "It provided practical experience with aircraft construction, centre-of-gravity considerations, propulsion, component placement, lightweight structures and iterative testing.",
+      "I modelled the converted glider retrospectively as a single SolidWorks part. The canopy-hidden view illustrates how the electronics fit inside the fuselage.",
+      "The reference dimensions used for the reconstruction were approximately 490 mm in span and 470 mm in length. Hardware geometry and placement are illustrative estimates.",
     ],
-    hardware: [
-      "Foam airframe",
-      "Electric motor and propeller",
-      "Electronic speed controller",
-      "Battery",
-      "Radio receiver",
-      "Control electronics",
+    skills: ["SolidWorks", "Mechanical packaging", "RC aircraft"],
+    images: [
+      { src: "/exhibits/glider-assembled.webp", alt: "Orange twin-motor foam glider with its canopy fitted", caption: "CAD reconstruction · assembled view" },
+      { src: "/exhibits/glider-canopy-detail.webp", alt: "Close-up of the glider with the canopy hidden, showing the battery and receiver area", caption: "CAD reconstruction · canopy hidden, with illustrative hardware placement" },
     ],
-    outcome: "The aircraft was successfully flown.",
-    skills: [
-      "Aircraft construction",
-      "Lightweight structures",
-      "Component placement",
-      "Basic aerodynamics",
-      "Electric propulsion",
-      "Centre-of-gravity considerations",
-      "Assembly and testing",
-      "Troubleshooting",
-    ],
-    // ADD VIDEO: paste flight-video YouTube ID here when available.
-    images: [],
     featured: true,
-    accent: "#6fb7ff",
+    accent: "#c97939",
+    zone: "projects",
+  },
+  {
+    id: "impact-test-bench",
+    title: "Impact Absorption Test Bench",
+    category: ["MECH 2502", "Instrumentation"],
+    status: "Course project",
+    summary: "A group test bench that uses an infrared gate and an accelerometer to capture an impact in LabVIEW.",
+    description: [
+      "The infrared gate detects when the moving test piece passes a reference point. The accelerometer records how acceleration changes during the impact. LabVIEW provides the interface for recording and reviewing those signals.",
+    ],
+    skills: ["Instrumentation", "LabVIEW", "Experimental design"],
+    featured: true,
+    accent: "#39797d",
     zone: "projects",
   },
   {
     id: "lig-research",
-    title: "Laser-Induced Graphene Sensor Research",
+    title: "Laser-Induced Graphene Humidity Sensor Research",
     category: ["Materials", "Sensors", "Experimental research", "Laser fabrication"],
     status: "In development",
     summary:
-      "University research involving laser-induced graphene sensors, with a particular focus on humidity-sensing applications, fabrication methods, sensor performance, experimental planning and technical literature.",
+      "At York, I study laser-induced graphene humidity sensors and help plan fabrication experiments.",
     description: [
       "As a Research Assistant at York University's Lassonde School of Engineering, I study laser-induced graphene (LIG) for sensor applications, with a current focus on humidity sensing.",
       "The work explores how laser processing can convert carbon-containing materials into conductive graphene-like structures. These structures respond to environmental changes such as humidity through measurable electrical changes in resistance or capacitance.",
@@ -196,7 +196,12 @@ export const projects: Project[] = [
       "Technical communication",
       "Laser-processing fundamentals",
     ],
-    images: [],
+    images: [
+      { src: "/exhibits/lig-track.webp", alt: "200× microscope image of a dark track with width annotations of 280.97 and 216.89 micrometres", caption: "200× microscope image. The two spans are annotations in the supplied image." },
+      { src: "/exhibits/lig-samples.webp", alt: "Labeled array of square research samples mounted on orange strips", caption: "Labeled research samples photographed together for comparison." },
+      { src: "/exhibits/lig-surface.webp", alt: "Three-dimensional microscopy view of a raised track on a copper-coloured background", caption: "Surface profile from the supplied research images. Axes are in micrometres." },
+      { src: "/exhibits/lig-lines.webp", alt: "20× microscope image of parallel dark tracks with a 1,000 micrometre scale bar", caption: "20× microscope overview of parallel tracks." },
+    ],
     featured: true,
     accent: "#c084fc",
     zone: "research",
@@ -207,7 +212,7 @@ export const projects: Project[] = [
     category: ["Embedded systems", "Sensors", "Automation", "Prototyping"],
     status: "Completed",
     summary:
-      "An Arduino-based system designed to monitor soil moisture and automatically activate a water pump when a plant requires water.",
+      "An Arduino reads soil moisture and starts a water pump when the soil is dry.",
     description: [
       "The Automatic Plant Watering System was created to reduce the need for manual watering by monitoring soil conditions and responding when moisture levels became too low.",
       "A soil-moisture sensor collected readings from the plant's soil. An Arduino processed the sensor data and controlled a pump that supplied water when the programmed threshold was reached.",
@@ -248,13 +253,13 @@ export const projects: Project[] = [
     category: ["Sensors", "Data collection", "Environmental monitoring"],
     status: "In development",
     summary:
-      "A system designed to collect sound-level data using a microphone and Arduino-based hardware, with the long-term goal of displaying or analysing the readings through a software interface.",
+      "An Arduino microphone project that displays relative sound levels on an OLED.",
     description: [
       "The Noise Monitoring System was developed as a sensor-based engineering project focused on measuring and recording environmental sound.",
       "A microphone sensor was connected to an Arduino to collect sound-related data. The project included plans for data logging and a possible application or interface for presenting the readings.",
       "It demonstrates the connection between physical sensors, embedded hardware and software-based data analysis. Readings are relative sound levels — the system is not calibrated for certified decibel measurement.",
     ],
-    hardware: ["Arduino", "Microphone / sound sensor", "Breadboard and wiring", "Computer interface"],
+    hardware: ["Arduino", "Microphone / sound sensor", "Breadboard and wiring", "OLED display"],
     skills: [
       "Sensor integration",
       "Arduino programming",
@@ -275,7 +280,7 @@ export const projects: Project[] = [
     category: ["Web development", "Creative engineering communication", "3D interaction"],
     status: "In development",
     summary:
-      "An interactive portfolio designed as an explorable aircraft environment that presents engineering projects, experience, research and skills through a cinematic aerospace interface.",
+      "A walkable 3D aircraft cabin houses my engineering work.",
     description: [
       "This portfolio itself is a creative engineering and web-design project. The website is designed around a fictional aircraft flying through a dynamic sky environment — visitors explore different aircraft areas to learn about my projects, research, experience and technical skills.",
       "The project combines storytelling, interface design, 3D graphics, responsive web development, performance optimization and professional communication.",
@@ -315,8 +320,7 @@ export const projects: Project[] = [
     description: [
       "Coral Vision was developed during UNHack as a team-based design project focused on the problem of coral disease. The project required rapid ideation, teamwork, problem definition, concept development and presentation.",
     ],
-    // ACHIEVEMENT (gated): "Placed second at UNHack" — shown only when
-    // siteConfig.confirmed.coralVisionPlacement is set to true in config.ts.
+    outcome: siteConfig.confirmed.coralVisionPlacement ? "Placed second at UNHack." : undefined,
     skills: [
       "Teamwork",
       "Rapid problem solving",
@@ -341,5 +345,11 @@ export const projects: Project[] = [
  */
 
 export const featuredProjects = projects.filter((p) => p.featured);
+const leadProjects = ["lig-research", "impact-test-bench", "rc-airplane"];
+export const orderedProjects = [
+  ...leadProjects.map(id => projects.find(project => project.id === id)!),
+  ...projects.filter(project => !leadProjects.includes(project.id)),
+];
+
 export const getProject = (id: string) => projects.find((p) => p.id === id);
 
