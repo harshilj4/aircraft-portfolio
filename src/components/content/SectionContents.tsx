@@ -156,7 +156,7 @@ export function ResearchContent() {
           Research Assistant — York University, Lassonde School of Engineering
         </div>
         <p className="text-sm text-ink-800">
-          Laser-induced graphene (LIG) sensors, with a focus on humidity sensing.
+          I helped plan experiments on laser-induced graphene fabrication.
         </p>
       </div>
       <ProjectDetail project={lig} />
@@ -171,8 +171,7 @@ export function ResearchContent() {
         </div>
       </div>
       <p className="text-xs leading-relaxed text-paper-400">
-        Performance values (sensitivity, response/recovery time, operating range) are studied from
-        published literature and are not presented here as results of my own experiments.
+        I drew the sensor performance figures from published studies. They describe the authors’ experiments.
       </p>
     </div>
   );
