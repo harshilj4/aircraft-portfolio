@@ -50,10 +50,18 @@ class SceneFallback extends Component<{children: ReactNode}, {failed: boolean}> 
 function RenderStats() {
   const { gl } = useThree();
   const sample = useRef({ enabled: false, time: 0, frames: 0, times: [] as number[] });
-  useEffect(() => { sample.current.enabled = process.env.NODE_ENV === "development" || new URLSearchParams(window.location.search).has("perf"); }, []);
+  useEffect(() => {
+    const s = sample.current;
+    s.enabled = process.env.NODE_ENV === "development" || new URLSearchParams(window.location.search).has("perf");
+    if (!s.enabled) return;
+    const reset = () => { s.frames = -1; s.time = 0; s.times.length = 0; };
+    document.addEventListener("visibilitychange", reset);
+    return () => document.removeEventListener("visibilitychange", reset);
+  }, []);
   useFrame((_, dt) => {
     const s = sample.current;
-    if (!s.enabled || dt > 0.25) return;
+    if (!s.enabled || document.hidden) return;
+    if (s.frames < 0) { s.frames = 0; return; }
     s.time += dt; s.frames++; s.times.push(dt * 1000);
     if (s.time < 3) return;
     const i = gl.info;
@@ -61,6 +69,7 @@ function RenderStats() {
     gl.domElement.dataset.flightPerf = JSON.stringify({
       mode: useAppStore.getState().mode,
       fps: Math.round(s.frames / s.time),
+      worstMs: Math.round(s.times[s.times.length - 1]),
       p95ms: Math.round(s.times[Math.floor(s.times.length * 0.95)] * 10) / 10,
       calls: i.render.calls,
       triangles: i.render.triangles,
@@ -88,19 +97,24 @@ function RenderBudget({ profile }: { profile: PerfProfile }) {
     setDpr(dpr);
   }, [profile.touch, profile.dpr[1], size.width, size.height, setDpr]);
   useEffect(() => {
-    Object.assign(quality.current, { elapsed: 0, frames: 0, slow: 0, stable: 0, grace: 3 });
+    Object.assign(quality.current, { elapsed: 0, frames: 0, slow: 0, stable: 0, grace: 1 });
   }, [mode, reading]);
   useFrame((_, dt) => {
-    if (!profile.touch || reading || document.hidden || mode === "boarding" || useAppStore.getState().scenePending) return;
+    if (reading || document.hidden || mode === "boarding" || useAppStore.getState().scenePending) return;
     const q = quality.current;
-    if (dt > .25) { q.grace = 2; return; }
+    if (dt > .5) { q.elapsed = q.frames = q.slow = q.stable = 0; q.grace = .5; return; }
     if (q.grace > 0) { q.grace -= dt; return; }
-    q.elapsed += dt; q.frames++; if (dt > .023) q.slow++;
-    if (q.elapsed < 2) return;
+    q.elapsed += dt; q.frames++; if (dt > .021) q.slow++;
+    if (q.elapsed < 1.5) return;
     const missed = q.slow / q.frames;
     let next = q.dpr;
-    if (missed > .12) { next = Math.max(Math.min(profile.dpr[0], q.ceiling), q.dpr - .15); q.stable = 0; }
-    else if (missed < .025 && ++q.stable >= 3) { next = Math.min(q.ceiling, q.dpr + .1); q.stable = 0; }
+    // Reduce fill cost only after sustained misses. Keep lighting and geometry intact.
+    if (missed > .15) {
+      const floor = Math.min(profile.dpr[0], q.ceiling);
+      next = Math.max(floor, q.dpr - (missed > .45 ? .2 : .1));
+      q.stable = 0;
+    }
+    else if (missed < .025 && ++q.stable >= 5) { next = Math.min(q.ceiling, q.dpr + .1); q.stable = 0; }
     else if (missed >= .025) q.stable = 0;
     q.elapsed = 0; q.frames = 0; q.slow = 0;
     if (Math.abs(next - q.dpr) > .01) { q.dpr = next; setDpr(next); q.grace = 1; }
@@ -111,9 +125,10 @@ function RenderBudget({ profile }: { profile: PerfProfile }) {
     // Spend the frame budget on scrolling when the cabin is behind a panel.
     const interval = reading ? 1000 / 12 : profile.touch ? 1000 / 60 : 0;
     const frame = (now: number) => {
-      const elapsed = now - last;
-      if (!interval || elapsed >= interval - 0.75) {
-        last = interval && elapsed >= interval ? now - (elapsed % interval) : now;
+      // Carry small scheduling errors forward so 90 Hz touch screens alternate
+      // one and two refresh intervals instead of falling to 45 fps.
+      if (!interval || now + 0.75 >= last) {
+        last = !last || now - last >= interval ? now + interval : last + interval;
         invalidate();
       }
       id = requestAnimationFrame(frame);
@@ -177,7 +192,19 @@ export default function Experience() {
 
   useEffect(() => {
     if (!shouldWarmCabin) return;
-    const warmCabin = () => { void import("./three/CabinScene").catch(() => undefined); };
+    const warmCabin = () => {
+      void import("./three/CabinScene").catch(() => undefined);
+      // Warm the same local URLs used by the exhibit atlases at low priority.
+      void import("@/data/cabinExhibits").then(({ cabinExhibits }) => {
+        for (const tile of cabinExhibits) {
+          if (!tile.poster || !tile.poster.startsWith("/")) continue;
+          const image = new Image();
+          image.fetchPriority = "low";
+          image.decoding = "async";
+          image.src = tile.poster;
+        }
+      }).catch(() => undefined);
+    };
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(warmCabin, { timeout: 1200 });
       return () => window.cancelIdleCallback(id);
@@ -189,7 +216,8 @@ export default function Experience() {
   /** Sustained-low-FPS safety net: at most two automatic steps down. */
   const onDecline = () => {
     const state = useAppStore.getState();
-    if (profile.touch || state.openPanel || state.mapOpen || state.helpOpen || state.settingsOpen) return;
+    // Let dynamic resolution respond first. Ignore panel throttling and scene loads.
+    if (profile.touch || state.mode === "interior" || state.scenePending || state.openPanel || state.mapOpen || state.helpOpen || state.settingsOpen) return;
     if (autoDrops.current >= 2) return;
     const next = demote(useAppStore.getState().tier ?? "mid");
     if (next) {
