@@ -23,7 +23,7 @@ export const personal = {
     "I’m a mechanical engineering student at York University’s Lassonde School of Engineering in Toronto. I’ve worked on a ground test stand with Arbalest Rocketry and studied humidity sensors in a research lab at York.",
 
   aboutFull: [
-    "I live in Brampton, Ontario, and study mechanical engineering at York University in Toronto. I’m drawn to aerospace because I like figuring out how parts fit together, how to make them and how to test them.",
+    "I’m drawn to aerospace because I like figuring out how parts fit together, how to make them and how to test them.",
     "At Arbalest Rocketry, I worked on a fixture for the team’s ground test stand. Building the assembly in SolidWorks meant working out which parts we already had, what we needed to order and how everything would go together in the shop.",
     "In the lab at Lassonde, I’ve been studying laser-induced graphene sensors. One question I’m interested in is how quickly a sensor responds to a change in humidity and how long it takes to return to its starting point.",
     "I’d like to bring that mix of design, shop work and testing to a team working on aircraft structures or mechanical systems.",
