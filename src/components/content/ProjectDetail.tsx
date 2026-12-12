@@ -55,22 +55,33 @@ export default function ProjectDetail({ project, standalone = false, titleInPane
       {project.youtubeId && <LiteYouTube id={project.youtubeId} title={project.title} benchTest={project.id==="rc-airplane"} />}
 
       {project.id === "impact-test-bench" && (
-        <figure className="rounded-lg border border-paper-400/30 bg-paper-200 p-4">
-          <ol className="grid gap-3 text-sm sm:grid-cols-3">
-            <li><strong className="block">Infrared gate</strong><span>Detects passage</span></li>
-            <li><strong className="block">Accelerometer</strong><span>Measures acceleration</span></li>
-            <li><strong className="block">LabVIEW</strong><span>Records and displays signals</span></li>
-          </ol>
-          <figcaption className="mt-3 text-xs text-ink-600">Instrumentation overview</figcaption>
+        <figure className="rounded-lg bg-[#132d39] p-5 text-white">
+          <figcaption className="mb-4 text-sm font-semibold">Peak deceleration at a 20 cm drop</figcaption>
+          {[
+            ["Blue cellulose sponge · 3 cm", 39.3, "#89cff2"],
+            ["Pink foam · 4 cm", 21.8, "#ffa598"],
+          ].map(([label, peak, colour]) => (
+            <div key={label} className="mt-3">
+              <div className="flex flex-wrap justify-between gap-x-2 text-sm">
+                <span>{label}</span><strong>{peak} g</strong>
+              </div>
+              <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full rounded-full" style={{width: (Number(peak) / 40 * 100) + "%", backgroundColor: String(colour)}} />
+              </div>
+            </div>
+          ))}
+          <p className="mt-4 text-xs text-[#d6e7ec]">Lower values mean a gentler stop. Both the material and thickness differed.</p>
         </figure>
       )}
 
       {project.images && project.images.length > 0 && (
-        <div className="grid items-start gap-6">
+        <div className={project.id === "impact-test-bench" ? "grid grid-cols-1 items-start gap-5 sm:grid-cols-2" : "grid items-start gap-6"}>
           {project.images.map((img) => (
-            <figure key={img.src}>
+            <figure key={img.src} className="min-w-0">
+              <a className="block cursor-zoom-in rounded-lg focus-visible:outline-2" href={img.src} target="_blank" rel="noopener noreferrer" aria-label={"Open full-size image in a new tab. " + img.alt}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img.src} alt={img.alt} className="w-full rounded-lg border border-paper-400/20" loading="lazy" decoding="async" />
+              </a>
               {img.caption && <figcaption className="mt-2 text-sm text-ink-600">{img.caption}</figcaption>}
             </figure>
           ))}
