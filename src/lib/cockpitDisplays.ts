@@ -291,7 +291,7 @@ export function drawLabScreen(ctx: CanvasRenderingContext2D, w: number, h: numbe
   }
   ctx.fillStyle = "#e6d5ff";
   ctx.font = "15px 'Segoe UI', sans-serif";
-  wrapText(ctx, "Laser-induced graphene humidity sensor research — fabrication methods, laser parameters and sensor performance.", 24, h - 64, w - 48, 20, 2);
+  wrapText(ctx, "Laser-induced graphene research — experimental design, laser settings and fabrication methods.", 24, h - 64, w - 48, 20, 2);
   ctx.fillStyle = "#c084fc";
   ctx.font = `600 14px ${MONO}`;
   ctx.fillText("▸ CLICK TO OPEN RESEARCH", 24, h - 24);
