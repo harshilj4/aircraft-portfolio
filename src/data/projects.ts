@@ -152,12 +152,36 @@ export const projects: Project[] = [
     title: "Impact Absorption Test Bench",
     category: ["MECH 2502", "Instrumentation"],
     status: "Course project",
-    summary: "Our team designed a test bench to measure impact speed and acceleration in LabVIEW.",
+    summary: "Our team built a drop test bench to compare how two cushioning samples slowed a falling carriage. At a 20 cm drop, the pink foam produced 45% less peak deceleration than the blue sponge.",
     description: [
-      "We wanted to compare what happens when a test piece hits different materials. An infrared gate gives us a way to estimate speed just before contact. An accelerometer captures the impact itself.",
-      "In LabVIEW, we can review the acceleration trace and compare the height of the peak with the duration of the impact.",
+      "We dropped a 115 g carriage onto a 3 cm blue cellulose sponge and a 4 cm pink foam sponge. We ran five drops per sample at 10, 15 and 20 cm, for 30 drops in total.",
+      "Two magnets on the carriage passed a Hall-effect sensor on the guide tube. Dividing the 4.5 cm spacing by the time between pulses gave us an estimate of the carriage speed just before contact. We checked that estimate against free fall and found agreement within 3% at all three heights.",
+      "We chose an ADXL377 accelerometer because the available 3 g and 16 g sensors would have clipped the impact peaks. LabVIEW recorded the acceleration trace so we could compare peak deceleration and the duration of each impact."
     ],
-    skills: ["Instrumentation", "LabVIEW", "Experimental design"],
+    images: [
+      {
+        "src": "/exhibits/impact-setup.webp",
+        "alt": "Two sponge samples beside the guide tube, carriage, breadboard and data acquisition unit.",
+        "caption": "We tested each sample five times at each of three drop heights."
+      },
+      {
+        "src": "/exhibits/impact-carriage.webp",
+        "alt": "Two magnets spaced 4.5 cm apart on the carriage, with an ADXL377 accelerometer on top.",
+        "caption": "The magnets let us measure speed just before impact. The accelerometer recorded the stop."
+      },
+      {
+        "src": "/exhibits/impact-daq.webp",
+        "alt": "Breadboard connections from the two sensors to an NI USB-6001 data acquisition unit.",
+        "caption": "The NI USB-6001 sampled both signals at 10,000 samples per second per channel."
+      },
+      {
+        "src": "/exhibits/impact-labview.webp",
+        "alt": "LabVIEW front panel and block diagram for Hall timing, peak deceleration and data logging.",
+        "caption": "LabVIEW displayed both signals and saved each drop for comparison."
+      }
+    ],
+    outcome: "At 20 cm, peak deceleration reached 39.3 g on the blue sponge and 21.8 g on the pink foam. Both material and thickness changed, so we could compare the two samples but could not isolate the effect of thickness alone.",
+    skills: ["Sensor calibration", "LabVIEW", "Data acquisition", "Experimental design"],
     featured: true,
     accent: "#39797d",
     zone: "projects",
