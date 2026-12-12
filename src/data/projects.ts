@@ -53,10 +53,10 @@ export const projects: Project[] = [
     summary:
       "A webcam, Python and two Arduino-controlled servos let this platform track a coloured target.",
     description: [
-      "This project explores how computer vision, mechanical design, electronics and programming can be combined into a functional target-tracking system.",
-      "A laptop webcam captures live video and identifies a coloured target, initially tested using a green object. Python processes the camera feed, determines the target's position relative to the centre of the frame and sends movement commands to an Arduino.",
-      "The Arduino controls two servo motors arranged in a pan-and-tilt configuration — one for horizontal rotation, one for vertical movement. The long-term design includes a custom 3D-printed structure that supports the servos, allows controlled motion and provides space for wiring and a low-power visual pointing module.",
-      "The project has involved software testing, servo control, component measurements, power planning, mechanical design and iterative CAD development.",
+      "I wanted to see how closely a two-axis mount could follow a moving object. For the first tests, I used a green object that stood out against the background.",
+      "My Python program reads the webcam feed and measures how far the object is from the centre of the frame. It sends movement commands to an Arduino over a serial connection.",
+      "One servo turns the mount left and right. The other tilts it up and down. I’m designing a 3D-printed frame around the actual servo dimensions, with clearance for the wiring.",
+      "The challenge is getting the mount to respond quickly without swinging past the object and repeatedly correcting itself.",
     ],
     goal: "Create a responsive physical platform that automatically follows a moving coloured target in two axes.",
     functions: [
@@ -133,10 +133,10 @@ export const projects: Project[] = [
     title: "Twin-Motor Foam Glider Conversion",
     category: ["Aircraft design", "CAD reconstruction"],
     status: "Completed",
-    summary: "I converted an existing foam glider to twin-motor RC and later reconstructed it in SolidWorks.",
+    summary: "I converted a foam glider to twin-motor radio control and later modelled it in SolidWorks.",
     description: [
-      "I modelled the converted glider retrospectively as a single SolidWorks part. The canopy-hidden view illustrates how the electronics fit inside the fuselage.",
-      "The reference dimensions used for the reconstruction were approximately 490 mm in span and 470 mm in length. Hardware geometry and placement are illustrative estimates.",
+      "The video shows the converted glider and a ground check of its controls. I made the SolidWorks model after the build as a single part. The view with the canopy removed shows the space available for the battery and receiver.",
+      "I used an approximate wingspan of 490 mm and a length of 470 mm for the reconstruction. The electronics and their positions are estimates.",
     ],
     skills: ["SolidWorks", "Mechanical packaging", "RC aircraft"],
     images: [
@@ -152,9 +152,10 @@ export const projects: Project[] = [
     title: "Impact Absorption Test Bench",
     category: ["MECH 2502", "Instrumentation"],
     status: "Course project",
-    summary: "A group test bench that uses an infrared gate and an accelerometer to capture an impact in LabVIEW.",
+    summary: "Our team designed a test bench to measure impact speed and acceleration in LabVIEW.",
     description: [
-      "The infrared gate detects when the moving test piece passes a reference point. The accelerometer records how acceleration changes during the impact. LabVIEW provides the interface for recording and reviewing those signals.",
+      "We wanted to compare what happens when a test piece hits different materials. An infrared gate gives us a way to estimate speed just before contact. An accelerometer captures the impact itself.",
+      "In LabVIEW, we can review the acceleration trace and compare the height of the peak with the duration of the impact.",
     ],
     skills: ["Instrumentation", "LabVIEW", "Experimental design"],
     featured: true,
@@ -167,11 +168,11 @@ export const projects: Project[] = [
     category: ["Materials", "Sensors", "Experimental research", "Laser fabrication"],
     status: "In development",
     summary:
-      "At York, I study laser-induced graphene humidity sensors and help plan fabrication experiments.",
+      "I study how laser-induced graphene responds to changes in humidity.",
     description: [
-      "As a Research Assistant at York University's Lassonde School of Engineering, I study laser-induced graphene (LIG) for sensor applications, with a current focus on humidity sensing.",
-      "The work explores how laser processing can convert carbon-containing materials into conductive graphene-like structures. These structures respond to environmental changes such as humidity through measurable electrical changes in resistance or capacitance.",
-      "My responsibilities include reviewing research papers, summarizing fabrication methods, comparing reported sensor performance, learning about laser-processing parameters and contributing to experimental planning and design-of-experiments discussions.",
+      "At York’s Lassonde School of Engineering, I study how laser-induced graphene (LIG) can be used to measure humidity.",
+      "A laser traces a conductive pattern on a carbon-rich material. Changes in humidity can change the pattern’s electrical resistance or capacitance, giving us a signal to measure.",
+      "I compared published fabrication methods and recorded how sensitive each sensor was, the humidity range it covered and how quickly it responded and recovered. I used those comparisons to help plan which laser settings and materials to investigate.",
     ],
     functions: [
       "Literature review of LIG humidity-sensor research",
@@ -197,10 +198,10 @@ export const projects: Project[] = [
       "Laser-processing fundamentals",
     ],
     images: [
-      { src: "/exhibits/lig-track.webp", alt: "200× microscope image of a dark track with width annotations of 280.97 and 216.89 micrometres", caption: "200× microscope image. The two spans are annotations in the supplied image." },
-      { src: "/exhibits/lig-samples.webp", alt: "Labeled array of square research samples mounted on orange strips", caption: "Labeled research samples photographed together for comparison." },
-      { src: "/exhibits/lig-surface.webp", alt: "Three-dimensional microscopy view of a raised track on a copper-coloured background", caption: "Surface profile from the supplied research images. Axes are in micrometres." },
-      { src: "/exhibits/lig-lines.webp", alt: "20× microscope image of parallel dark tracks with a 1,000 micrometre scale bar", caption: "20× microscope overview of parallel tracks." },
+      { src: "/exhibits/lig-track.webp", alt: "200× microscope image of a dark track with width annotations of 280.97 and 216.89 micrometres", caption: "At 200× magnification, the two marked widths along the track are 280.97 µm and 216.89 µm." },
+      { src: "/exhibits/lig-samples.webp", alt: "Labeled array of square research samples mounted on orange strips", caption: "Labelled samples arranged side by side for comparison." },
+      { src: "/exhibits/lig-surface.webp", alt: "Three-dimensional microscopy view of a raised track on a copper-coloured background", caption: "A 3D surface profile shows how the track rises above the surrounding material. The axes are in micrometres." },
+      { src: "/exhibits/lig-lines.webp", alt: "20× microscope image of parallel dark tracks with a 1,000 micrometre scale bar", caption: "Parallel tracks at 20× magnification. The scale bar represents 1 mm." },
     ],
     featured: true,
     accent: "#c084fc",
@@ -212,11 +213,11 @@ export const projects: Project[] = [
     category: ["Embedded systems", "Sensors", "Automation", "Prototyping"],
     status: "Completed",
     summary:
-      "An Arduino reads soil moisture and starts a water pump when the soil is dry.",
+      "An Arduino waters the plant in short bursts and gives the water time to soak in.",
     description: [
-      "The Automatic Plant Watering System was created to reduce the need for manual watering by monitoring soil conditions and responding when moisture levels became too low.",
-      "A soil-moisture sensor collected readings from the plant's soil. An Arduino processed the sensor data and controlled a pump that supplied water when the programmed threshold was reached.",
-      "The project combined sensor data, programming, basic electronics and physical prototyping.",
+      "I built a watering system around an Arduino Nano, a soil moisture sensor and a small pump.",
+      "When the moisture reading drops below the threshold, the controller runs the pump for five seconds. It then waits 55 seconds before it can water again.",
+      "The pause gives the water time to spread through the soil before the controller decides whether the plant needs more.",
     ],
     hardware: [
       "Arduino",
@@ -253,11 +254,11 @@ export const projects: Project[] = [
     category: ["Sensors", "Data collection", "Environmental monitoring"],
     status: "In development",
     summary:
-      "An Arduino microphone project that displays relative sound levels on an OLED.",
+      "A small OLED display shows how noisy a campus space is at a glance.",
     description: [
-      "The Noise Monitoring System was developed as a sensor-based engineering project focused on measuring and recording environmental sound.",
-      "A microphone sensor was connected to an Arduino to collect sound-related data. The project included plans for data logging and a possible application or interface for presenting the readings.",
-      "It demonstrates the connection between physical sensors, embedded hardware and software-based data analysis. Readings are relative sound levels — the system is not calibrated for certified decibel measurement.",
+      "We wanted a quick way to tell whether a campus space was quiet enough to study in.",
+      "An Arduino reads a microphone sensor and compares the signal with preset thresholds. The OLED shows a plain-language label so you can read the result without interpreting the raw signal.",
+      "The labels describe relative noise levels. The microphone hasn’t been calibrated to measure decibels.",
     ],
     hardware: ["Arduino", "Microphone / sound sensor", "Breadboard and wiring", "OLED display"],
     skills: [
@@ -280,10 +281,10 @@ export const projects: Project[] = [
     category: ["Web development", "Creative engineering communication", "3D interaction"],
     status: "In development",
     summary:
-      "A walkable 3D aircraft cabin houses my engineering work.",
+      "Explore my engineering work on board a virtual jet or browse it directly in recruiter mode.",
     description: [
-      "This portfolio itself is a creative engineering and web-design project. The website is designed around a fictional aircraft flying through a dynamic sky environment — visitors explore different aircraft areas to learn about my projects, research, experience and technical skills.",
-      "The project combines storytelling, interface design, 3D graphics, responsive web development, performance optimization and professional communication.",
+      "I built this portfolio around a short flight. You walk across the apron, board the jet and find seat 2A. After takeoff, the cabin becomes a gallery of projects and work experience.",
+      "The design challenge was making the cabin easy to navigate with a mouse or a touchscreen. Each exhibit opens a project or role directly, and recruiter mode gives visitors a quicker route to the same work.",
     ],
     software: [
       "Next.js",
@@ -316,9 +317,9 @@ export const projects: Project[] = [
     category: ["Team design project", "UNHack"],
     status: "Completed",
     summary:
-      "A team project developed during UNHack focused on a concept intended to help address coral disease.",
+      "Our UNHack team developed a concept to help address coral disease.",
     description: [
-      "Coral Vision was developed during UNHack as a team-based design project focused on the problem of coral disease. The project required rapid ideation, teamwork, problem definition, concept development and presentation.",
+      "At UNHack, our team chose coral disease as the problem we wanted to tackle. We narrowed our ideas to one proposal, Coral Vision, and presented the concept to the judges.",
     ],
     outcome: siteConfig.confirmed.coralVisionPlacement ? "Placed second at UNHack." : undefined,
     skills: [
