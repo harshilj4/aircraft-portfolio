@@ -101,18 +101,37 @@ export default function CabinDisplayWall({ tiles }: { tiles: CabinExhibit[] }) {
   }, [tiles]);
   useEffect(() => {
     let active = true;
+    // A poster changes just one tile, but uploading refreshes the entire atlas.
+    // Flush once per batch, with a bounded wait if an image loads slowly.
+    let pending = tiles.filter(tile => tile.poster).length;
+    let timer: number | undefined;
+    let dirty = false;
+    const flush = () => {
+      window.clearTimeout(timer);
+      timer = undefined;
+      if (active && dirty) texture.needsUpdate = true;
+      dirty = false;
+    };
+    const settled = () => {
+      if (!active) return;
+      if (--pending === 0) flush();
+      else if (dirty && timer === undefined) timer = window.setTimeout(flush, 100);
+    };
     const ctx = canvas.getContext("2d")!;
     for (const [i,tile] of tiles.entries()) {
       if (!tile.poster) continue;
       const image = new Image();
+      image.decoding = "async";
+      image.onerror = settled;
       image.onload = () => {
         if (!active) return;
         drawTile(ctx,tile,i,image);
-        texture.needsUpdate = true;
+        dirty = true;
+        settled();
       };
       image.src = tile.poster;
     }
-    return () => { active=false; geometry.dispose(); texture.dispose(); };
+    return () => { active=false; window.clearTimeout(timer); geometry.dispose(); texture.dispose(); };
   },[canvas,geometry,texture,tiles]);
   return <>
     <instancedMesh ref={frames} args={[undefined,undefined,tiles.length]}>

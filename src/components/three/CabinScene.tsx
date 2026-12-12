@@ -371,16 +371,19 @@ function CabinShell() {
     bounds: slots.map(([x,side]) => new THREE.Sphere(new THREE.Vector3(x,.62,side*2.55),1.14)),
     visible: new Int16Array(slots.length).fill(-1),
     layers: [bezel, reveal, glass].map(ref => ({ ref, all: new Float32Array(slots.length * 16) })),
-    projection: new THREE.Matrix4(), frustum: new THREE.Frustum(),
+    previous: new THREE.Matrix4(), projection: new THREE.Matrix4(), frustum: new THREE.Frustum(),
   }), [slots]);
   useLayoutEffect(() => {
     for (const {ref,all} of windows.layers) all.set(ref.current.instanceMatrix.array);
     windows.visible.fill(-1);
+    windows.previous.identity();
   },[windows]);
   useFrame(({camera}) => {
     camera.updateMatrixWorld();
     const {frustum,projection,visible,bounds,layers} = windows;
     projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    if (windows.previous.equals(projection)) return;
+    windows.previous.copy(projection);
     frustum.setFromProjectionMatrix(projection);
     let count=0, changed=false;
     for(let i=0;i<bounds.length;i++){
@@ -1021,7 +1024,7 @@ function InteriorRig({ curtain }: { curtain: React.RefObject<HTMLDivElement | nu
           }
         }
       }
-      vel.current.lerp(desired.current, 1 - Math.exp(-dt * 9));
+      vel.current.lerp(desired.current, 1 - Math.exp(-dt * 13));
       const step=Math.min(dt,.05);
       const nextX=pos.current.x+vel.current.x*step;
       if(!blocksCabinPosition(nextX,pos.current.z,jumpHeight.current))pos.current.x=nextX;
@@ -1035,7 +1038,7 @@ function InteriorRig({ curtain }: { curtain: React.RefObject<HTMLDivElement | nu
     // factor turns every dropped frame into a visible step; this keeps the
     // same feel whether the device is running at 120fps or 40.
     if (canMove) seatingTime.current = Math.min(1, seatingTime.current + Math.min(dt, .1) / seatRoute.current.duration);
-    const turnSpeed = seatingTime.current < 1 || state.guidedBoarding ? 5 : 18;
+    const turnSpeed = seatingTime.current < 1 || state.guidedBoarding ? 5 : 30;
     const k = canMove ? state.reducedMotion ? 1 : 1 - Math.exp(-turnSpeed * dt) : 0;
     yaw.current += (yawTarget.current - yaw.current) * k;
     pitch.current += (pitchTarget.current - pitch.current) * k;
@@ -1050,7 +1053,8 @@ function InteriorRig({ curtain }: { curtain: React.RefObject<HTMLDivElement | nu
       recordCabinPose(pos.current.x, pos.current.z, yaw.current, pitch.current);
     }
     const traveled = Math.hypot(pos.current.x - prevX, pos.current.z - prevZ);
-    state.setWalking(canMove && !state.seatAt && !teleporting && jumpHeight.current === 0 && traveled > .001 && vel.current.lengthSq() > .18 ? "carpet" : null);
+    const surface = canMove && !state.seatAt && !teleporting && jumpHeight.current === 0 && traveled > .001 && vel.current.lengthSq() > .18 ? "carpet" : null;
+    if (surface !== state.walkSurface) state.setWalking(surface);
     if (state.departure === "find-seat") {
       const nearAssignedSeat = Math.hypot(pos.current.x - SEAT_2A.x, pos.current.z - SEAT_2A.z) < 2.6;
       if (nearAssignedSeat !== state.nearAssignedSeat) useAppStore.setState({ nearAssignedSeat });

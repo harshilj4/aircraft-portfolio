@@ -11,6 +11,14 @@ export default function StaticTrim({children}: {children: ReactNode}) {
   useLayoutEffect(() => {
     const group = root.current;
     group.updateWorldMatrix(true,true);
+    // This subtree is fixed in cabin coordinates. Preserve authored transforms
+    // without recomposing hidden source meshes on every camera frame.
+    const frozen: THREE.Object3D[] = [];
+    group.traverse(node => {
+      if (!node.matrixAutoUpdate) return;
+      node.matrixAutoUpdate = false;
+      frozen.push(node);
+    });
     const inverse = group.matrixWorld.clone().invert();
     type TrimMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial | THREE.MeshLambertMaterial>;
     const parts = new Map<string, TrimMesh[]>();
@@ -45,6 +53,7 @@ export default function StaticTrim({children}: {children: ReactNode}) {
       merged.push(batch);
     }
     return () => {
+      for (const node of frozen) node.matrixAutoUpdate = true;
       for (const batch of merged) {
         group.remove(batch);
         batch.geometry.dispose();
