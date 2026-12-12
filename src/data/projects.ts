@@ -164,22 +164,21 @@ export const projects: Project[] = [
   },
   {
     id: "lig-research",
-    title: "Laser-Induced Graphene Humidity Sensor Research",
+    title: "Laser-Induced Graphene Research",
     category: ["Materials", "Sensors", "Experimental research", "Laser fabrication"],
-    status: "In development",
+    status: "Completed",
     summary:
-      "I study how laser-induced graphene responds to changes in humidity.",
+      "I helped design experiments to study how laser settings affected graphene fabrication.",
     description: [
-      "At York’s Lassonde School of Engineering, I study how laser-induced graphene (LIG) can be used to measure humidity.",
-      "A laser traces a conductive pattern on a carbon-rich material. Changes in humidity can change the pattern’s electrical resistance or capacitance, giving us a signal to measure.",
-      "I compared published fabrication methods and recorded how sensitive each sensor was, the humidity range it covered and how quickly it responded and recovered. I used those comparisons to help plan which laser settings and materials to investigate.",
+      "As an undergraduate research assistant at York’s Lassonde School of Engineering, I worked on the design of experiments (DOE) for laser-induced graphene (LIG). We wanted to understand how laser settings and the choice of material affected the tracks left on a sample.",
+      "I reviewed published fabrication methods and compared how researchers varied laser power, scan speed and line spacing. I used those comparisons to help plan which settings to vary together and which to keep fixed. The microscope images below show the features we examined, including track width and surface profile.",
+      "Humidity sensing was one application I reviewed. I compared sensitivity, response time and recovery time reported in published studies.",
     ],
     functions: [
-      "Literature review of LIG humidity-sensor research",
-      "Comparison of sensor materials and fabrication methods",
-      "Study of performance metrics: sensitivity, response time, recovery time, operating range, stability",
-      "Experimental planning around laser power, speed, fill method, line spacing, focus height, passes and substrate material",
-      "Technical presentations and summaries",
+      "Experimental design and selection of fabrication variables",
+      "Comparison of substrate materials and laser-processing methods",
+      "Review of scan patterns, focus height and number of passes",
+      "Technical summaries and presentations",
     ],
     hardware: [
       "Laser fabrication systems (Snapmaker laser system, Hyrel CO₂ laser system)",
