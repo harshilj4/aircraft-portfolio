@@ -78,7 +78,7 @@ export default function RecruiterView() {
       <main className={styles.container} id="portfolio-content" tabIndex={-1}>
         <PortfolioSection id="about">
           <div className={styles.about}>
-            <p>I’m a mechanical engineering student at York University working toward a career in aerospace. I’ve worked on laser-induced graphene humidity sensors at Lassonde and on mechanical design and machining with Arbalest Rocketry.</p>
+            <p>I’m a mechanical engineering student at York University working toward a career in aerospace. At Lassonde, I helped design experiments for laser-induced graphene fabrication. With Arbalest Rocketry, I worked on mechanical design and machining for a ground test stand.</p>
             <p>I’m especially interested in what happens between a SolidWorks model and a working prototype. My projects cover mechanical design, instrumentation and testing.</p>
           </div>
         </PortfolioSection>
